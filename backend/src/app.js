@@ -11,9 +11,9 @@ app.use(express.json());
 // Serve static files (the entire frontend directory) at root route
 app.use(express.static(path.join(__dirname, "..", "..", "frontend")));
 
-// Test route
-app.get("/test", (req, res) => {
-    res.send("Hello World!");
+// Backend API routes only. Frontend fetch/render logic belongs in frontend/script.js.
+app.get("/api/test", (req, res) => {
+    res.json({ message: "Hello from backend API." });
 });
 
 module.exports = app;
