@@ -1,3 +1,17 @@
+BEGIN
+  FOR t IN (
+    SELECT table_name FROM user_tables
+    WHERE table_name IN (
+      'FOLLOWS','GROUP_EVENTS','VIDEOS','PHOTOS_R1','PHOTOS_R2',
+      'SONGS_R1','SONGS_R2','REPORT_R1','REPORT_R2',
+      'POSTS','GROUPS_R1','GROUPS_R2','CATEGORY','PROFILES'
+    )
+  ) LOOP
+    EXECUTE IMMEDIATE 'DROP TABLE ' || t.table_name || ' CASCADE CONSTRAINTS';
+  END LOOP;
+END;
+/
+
 /* ---------- BASE TABLES ---------- */
 create table profiles (
    username     varchar(50),
@@ -162,3 +176,214 @@ create table follows (
    foreign key ( follow_username )
       references profiles ( username )
 );
+
+insert into profiles
+values ('Linda', 'Canada', 'she/her', 'unreality');
+
+insert into profiles
+values ('Liza', 'Canada', 'she/her', 'lizaj');
+
+insert into profiles
+values ('Victor', 'Canada', 'he/him', 'paradise');
+
+insert into profiles
+values ('Emily', 'Italy', 'they/them', 'Em');
+
+insert into profiles
+values ('Pilar', 'Argentina', 'she/they', 'Yay');
+
+insert into category
+values ('Sports', 'Basketball', 'Red', 12);
+
+insert into category
+values ('Arts and Crafts', 'Paintbrush', 'Pink', 12);
+
+insert into category
+values ('Film', 'Camera', 'Gray', 21);
+
+insert into category
+values ('Plants', 'Flower', 'Green', 10);
+
+insert into category
+values ('Science', 'Microscope', 'Green', 10);
+
+insert into groups_r2 values
+(30, 'trending');
+
+insert into groups_r2 values
+(5, 'small');
+
+insert into groups_r2 values
+(90, 'popular');
+
+insert into groups_r2 values
+(10, 'medium');
+
+insert into groups_r2 values
+(600, 'popular');
+
+insert into groups_r1 values
+('group', 30, 'private', 120520, 'Linda', 'Science');
+
+insert into groups_r1 values
+('party', 5, 'public', 120505, 'Victor', 'Film');
+
+insert into groups_r1 values
+('sporty', 90, 'private', 111615, 'Liza', 'Arts and Crafts');
+
+insert into groups_r1 values
+('fun', 10, 'public', 040404, 'Pilar', 'Sports');
+
+insert into groups_r1 values
+('photographers', 600, 'private', 121212, 'Emily', 'Plants');
+
+insert into posts values
+(1, 'yes', 'dance', 'Vancouver', 'Linda');
+
+insert into posts values
+(2, 'happy', 'vacation', 'Chicago', 'Pilar');
+
+insert into posts values
+(3, 'yay', 'travel', 'Ottawa', 'Victor');
+
+insert into posts values
+(4, 'happy', 'vacation', 'London', 'Liza');
+
+insert into posts values
+(5, 'happy', 'vacation', 'Toronto', 'Emily');
+
+insert into report_r2 values
+(111111, 'pending', 'urgent');
+
+insert into report_r2 values
+(121212, 'resolved', 'low');
+
+insert into report_r2 values
+(010101, 'queued', 'top');
+
+insert into report_r2 values
+(020202, 'pending', 'low');
+
+insert into report_r2 values
+(030303, 'resolved', 'top');
+
+insert into report_r1 values
+(1, 'pending', 'Technical Issue', 111111, 'Emily');
+
+insert into report_r1 values
+(2, 'resolved', 'Inappropiate Content', 121212, 'Liza');
+
+insert into report_r1 values
+(3, 'queued', 'Question', 010101, 'Linda');
+
+insert into report_r1 values
+(4, 'pending', 'Question', 020202, 'Victor');
+
+insert into report_r1 values
+(5, 'resolved', 'Question', 030303, 'Pilar');
+
+insert into songs_r2 values
+('happy', 'pop');
+
+insert into songs_r2 values
+('intense', 'rock');
+
+insert into songs_r2 values
+('introspective', 'rap');
+
+insert into songs_r2 values
+('calm', 'jazz');
+
+insert into songs_r2 values
+('energetic', 'EDM');
+
+insert into songs_r1 values
+('Beyonce', 'Single Ladies', 'happy', 97);
+
+insert into songs_r1 values
+('Kendrick Lamar', 'u', 'introspective', 72);
+
+insert into songs_r1 values
+('Linkin Park', 'In the End', 'intense', 105);
+
+insert into songs_r1 values
+('John Coltrane', 'So What', 'calm', 136);
+
+insert into songs_r1 values
+('Levels', 'Avicii', 'energetic', 126);
+
+insert into videos values
+(1, 24, 1, 3, 'Beyonce', 'Single Ladies');
+
+insert into videos values
+(2, 21, 2, 4, 'Kendrick Lamar', 'u');
+
+insert into videos values
+(3, 20, 2, 5, 'Linkin Park', 'In the End');
+
+insert into videos values
+(4, 21, 3, 6, 'John Coltrane', 'So What');
+
+insert into videos values
+(5, 21, 2, 7, 'Levels', 'Avicii');
+
+insert into photos_r2 values
+('jpeg', 'small', 60);
+
+insert into photos_r2 values
+('png', 'small', 130);
+
+insert into photos_r2 values
+('jpeg', 'big', 70);
+
+insert into photos_r2 values
+('png', 'big', 150);
+
+insert into photos_r2 values
+('jpeg', 'large', 80);
+
+insert into photos_r1 values
+(1 ,'jpeg', 'small');
+
+insert into photos_r1 values
+(2,'png', 'small');
+
+insert into photos_r1 values
+(3,'jpeg', 'big');
+
+insert into photos_r1 values
+(4,'png', 'big');
+
+insert into photos_r1 values
+(5,'jpeg', 'big');
+
+insert into group_events values
+('group', 'discussion', 020205, 12, 13, 'Classroom');
+
+insert into group_events values
+('party', 'celebration', 111111, 13, 15, 'Concert Hall');
+
+insert into group_events values
+('sporty', 'bball game', 100925, 12, 14, 'Rec Center');
+
+insert into group_events values
+('fun', 'picnic', 040404, 15, 17, 'Field');
+
+insert into group_events values
+('photographers', 'screening', 050526, 7, 10, 'Theatre');
+
+insert into follows values
+('Liza', 'Pilar');
+
+insert into follows values
+('Pilar', 'Victor');
+
+insert into follows values
+('Linda', 'Victor');
+
+insert into follows values
+('Emily', 'Liza');
+
+insert into follows values
+('Linda', 'Emily');
+
