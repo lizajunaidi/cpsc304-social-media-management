@@ -30,9 +30,11 @@ Liza, Victor, Linda
 
 > Then just log in using your own cwl and password (not the oracle one)
 
+> `server-tunnel` is not part of the normal local setup on any platform. It is only for the optional case where you run the Node server on `remote.students.cs.ubc.ca` and want to forward that remote port back to your machine.
+
 4. **Start application:**
    
-   - **Windows:** `npm run dev`
+   - **Windows:** `.\local-start.cmd`
    - **Mac/WSL/Linux:** `./local-start.sh`
 
 5. **Open:** http://localhost:65535
