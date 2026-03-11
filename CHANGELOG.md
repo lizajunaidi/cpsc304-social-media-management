@@ -8,3 +8,9 @@
 - Moved server setup into `server.js` and kept route definitions inside `src/appController.js`.
 - Removed `cors` because the frontend is served from the same Express app.
 - Kept `node_modules/` ignored and restored `package-lock.json` to git tracking.
+
+### Change #2
+- Simplified project structure to match sample project pattern.
+- Moved `images/` directory into `frontend/images/` for better organization.
+- Moved `appController.js` from `src/` to root and removed `src/` directory.
+- Added Oracle connection

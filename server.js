@@ -1,8 +1,7 @@
 require("dotenv").config();
 const express = require("express");
 const path = require("path");
-const { apiRouter } = require("./src/appController");
-// ---
+const { apiRouter } = require("./appController");
 
 const app = express();
 const port = process.env.PORT || 3000;

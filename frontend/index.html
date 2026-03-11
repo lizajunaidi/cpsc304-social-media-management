@@ -4,32 +4,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Website</title>
+    <title>CPSC 304 Project</title>
     <link rel="stylesheet" href="./styles/styles.css">
 </head>
 
 <body>
     <header>
-        <h1>Hello</h1>
+        <h1>CPSC 304 Project</h1>
     </header>
 
     <main>
-        <h2>About</h2>
+        <h2>Database Management</h2>
         <p>This page is rendered by <code>index.html</code>, and frontend integration logic runs in
             <code>script.js</code>.
         </p>
 
-        <section aria-labelledby="backend-status-heading">
-            <h3 id="backend-status-heading">Backend Status</h3>
-            <p id="status-message">Loading backend response...</p>
-            <p id="backend-response"></p>
+        <section aria-labelledby="db-operations-heading">
+            <h3 id="db-operations-heading">Database Operations</h3>
+
+            <div>
+                <button id="check-connection-btn">Check Database Connection</button>
+                <p id="connection-status"></p>
+            </div>
         </section>
     </main>
-
-    <footer>
-        <p>&copy; 2026. All rights reserved.</p>
-    </footer>
-
     <script src="./script.js" defer></script>
 </body>
 

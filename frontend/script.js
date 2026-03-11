@@ -1,26 +1,33 @@
-const statusMessageEl = document.getElementById("status-message");
-const backendResponseEl = document.getElementById("backend-response");
+const checkConnectionBtn = document.getElementById("check-connection-btn");
+const connectionStatusEl = document.getElementById("connection-status");
 
-function renderStatus(message, responseText = "") {
-    statusMessageEl.textContent = message;
-    backendResponseEl.textContent = responseText;
-}
-
-async function loadBackendStatus() {
-    renderStatus("Connecting to backend...");
+async function checkDatabaseConnection() {
+    connectionStatusEl.textContent = "Checking connection...";
+    connectionStatusEl.style.color = "blue";
 
     try {
-        const response = await fetch("/api/test");
+        const response = await fetch("/api/check-db-connection");
 
         if (!response.ok) {
             throw new Error(`Request failed with status ${response.status}`);
         }
 
-        const data = await response.json();
-        renderStatus("Backend connected.", data.message);
+        const result = await response.text();
+
+        if (result === "connected") {
+            connectionStatusEl.textContent = "✓ Database connected successfully!";
+            connectionStatusEl.style.color = "green";
+        } else {
+            connectionStatusEl.textContent = "✗ Unable to connect to database";
+            connectionStatusEl.style.color = "red";
+        }
     } catch (error) {
-        renderStatus("Backend connection failed.", error.message);
+        connectionStatusEl.textContent = `✗ Error: ${error.message}`;
+        connectionStatusEl.style.color = "red";
     }
 }
 
-window.addEventListener("DOMContentLoaded", loadBackendStatus);
+// Event listeners
+checkConnectionBtn.addEventListener("click", checkDatabaseConnection);
+
+// Removed automatic status check on page load to avoid race conditions
