@@ -76,7 +76,80 @@ async function testOracleConnection() {
     });
 }
 
+async function fetchTableData() {
+    return await withOracleDB(async (connection) => {
+        // Query the PROFILES table - change to any table you want to display
+        const result = await connection.execute('SELECT * FROM PROFILES');
+
+        // Extract column names from metadata
+        const columns = result.metaData.map(col => col.name);
+
+        return {
+            columns: columns,
+            data: result.rows
+        };
+    }).catch(() => {
+        return {
+            columns: [],
+            data: []
+        };
+    });
+}
+
+async function resetSchema() {
+    return await withOracleDB(async (connection) => {
+        const fs = require('fs');
+        const sqlFile = fs.readFileSync('./database/schema.sql', 'utf8');
+
+        console.log('Starting schema reset...');
+
+        // Split by '/' to separate PL/SQL blocks from DDL
+        const parts = sqlFile.split('/');
+
+        // Execute the PL/SQL drop block first
+        if (parts[0].trim()) {
+            console.log('Dropping existing tables...');
+            await connection.execute(parts[0].trim());
+        }
+
+        // Process remaining DDL statements - join all parts after first
+        const remainingSQL = parts.slice(1).join('/');
+
+        if (remainingSQL.trim()) {
+            // Remove SQL comments and split by semicolon
+            const cleanedSQL = remainingSQL
+                .replace(/\/\*[\s\S]*?\*\//g, '') // Remove /* */ comments
+                .replace(/--.*$/gm, '');           // Remove -- comments
+
+            const statements = cleanedSQL
+                .split(';')
+                .map(stmt => stmt.trim())
+                .filter(stmt => stmt.length > 0);
+
+            console.log(`Executing ${statements.length} CREATE statements...`);
+
+            for (let i = 0; i < statements.length; i++) {
+                try {
+                    await connection.execute(statements[i], [], { autoCommit: true });
+                    console.log(`Statement ${i + 1} executed successfully`);
+                } catch (err) {
+                    console.error(`Error on statement ${i + 1}:`, err.message);
+                    throw err;
+                }
+            }
+        }
+
+        console.log('Schema reset completed successfully!');
+        return true;
+    }).catch((err) => {
+        console.error('Reset schema error:', err);
+        return false;
+    });
+}
+
 module.exports = {
     testOracleConnection,
+    fetchTableData,
+    resetSchema,
     withOracleDB
 };

@@ -9,26 +9,39 @@
 </head>
 
 <body>
-    <header>
-        <h1>CPSC 304 Project</h1>
-    </header>
+    <!-- Database Connection Status -->
+    <h1>Database Connection Status:
+        <span id="dbStatus"></span>
+        <span id="loadingGif">Loading...</span>
+    </h1>
 
-    <main>
-        <h2>Database Management</h2>
-        <p>This page is rendered by <code>index.html</code>, and frontend integration logic runs in
-            <code>script.js</code>.
-        </p>
+    <br>
+    <hr><br>
 
-        <section aria-labelledby="db-operations-heading">
-            <h3 id="db-operations-heading">Database Operations</h3>
+    <!-- Reset Schema -->
+    <h2>Reset Schema</h2>
+    <p>If you wish to reset the database schema press the reset button. If this is the first time you're running this
+        page, you MUST use reset</p>
+    <button id="resetSchema">reset</button><br>
+    <div id="resetResultMsg"></div>
 
-            <div>
-                <button id="check-connection-btn">Check Database Connection</button>
-                <p id="connection-status"></p>
-            </div>
-        </section>
-    </main>
-    <script src="./script.js" defer></script>
+    <br>
+    <hr><br>
+
+    <!-- View Table Data -->
+    <h2>View Table Data</h2>
+    <p>Table columns are generated dynamically from the query.</p>
+    <table id="dataTable" border="1">
+        <thead>
+            <tr id="tableHeader">
+                <!-- Columns will be generated dynamically -->
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+    </table>
+
+    <script src="./script.js"></script>
 </body>
 
 </html>

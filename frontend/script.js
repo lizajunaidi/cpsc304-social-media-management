@@ -1,33 +1,95 @@
-const checkConnectionBtn = document.getElementById("check-connection-btn");
-const connectionStatusEl = document.getElementById("connection-status");
+// Check database connection and update status
+async function checkDbConnection() {
+    const statusElem = document.getElementById('dbStatus');
+    const loadingGifElem = document.getElementById('loadingGif');
 
-async function checkDatabaseConnection() {
-    connectionStatusEl.textContent = "Checking connection...";
-    connectionStatusEl.style.color = "blue";
+    const response = await fetch('/api/check-db-connection', {
+        method: "GET"
+    });
 
-    try {
-        const response = await fetch("/api/check-db-connection");
+    // Hide the loading indicator once response is received
+    loadingGifElem.style.display = 'none';
+    statusElem.style.display = 'inline';
 
-        if (!response.ok) {
-            throw new Error(`Request failed with status ${response.status}`);
-        }
+    response.text()
+        .then((text) => {
+            statusElem.textContent = text;
+        })
+        .catch((error) => {
+            statusElem.textContent = 'connection timed out';
+        });
+}
 
-        const result = await response.text();
+// Fetch and display table data
+async function fetchAndDisplayData() {
+    const tableElement = document.getElementById('dataTable');
+    const tableHeader = document.getElementById('tableHeader');
+    const tableBody = tableElement.querySelector('tbody');
 
-        if (result === "connected") {
-            connectionStatusEl.textContent = "✓ Database connected successfully!";
-            connectionStatusEl.style.color = "green";
+    const response = await fetch('/api/table-data', {
+        method: 'GET'
+    });
+
+    const responseData = await response.json();
+    const tableColumns = responseData.columns;
+    const tableContent = responseData.data;
+
+    // Generate table header dynamically
+    if (tableHeader) {
+        tableHeader.innerHTML = '';
+
+        if (tableColumns.length === 0) {
+            // No columns means table doesn't exist yet
+            const th = document.createElement('th');
+            th.textContent = 'No data - Click reset to initialize schema';
+            tableHeader.appendChild(th);
         } else {
-            connectionStatusEl.textContent = "✗ Unable to connect to database";
-            connectionStatusEl.style.color = "red";
+            tableColumns.forEach(col => {
+                const th = document.createElement('th');
+                th.textContent = col;
+                tableHeader.appendChild(th);
+            });
         }
-    } catch (error) {
-        connectionStatusEl.textContent = `✗ Error: ${error.message}`;
-        connectionStatusEl.style.color = "red";
+    }
+
+    // Clear and populate table body
+    if (tableBody) {
+        tableBody.innerHTML = '';
+    }
+
+    tableContent.forEach(row => {
+        const tr = tableBody.insertRow();
+        row.forEach((field, index) => {
+            const cell = tr.insertCell(index);
+            cell.textContent = field;
+        });
+    });
+}
+
+// Reset database schema
+async function resetSchema() {
+    const response = await fetch("/api/reset-schema", {
+        method: 'POST'
+    });
+    const responseData = await response.json();
+
+    const messageElement = document.getElementById('resetResultMsg');
+    if (responseData.success) {
+        messageElement.textContent = "Schema reset successfully!";
+        fetchTableData();
+    } else {
+        messageElement.textContent = "Error resetting schema!";
     }
 }
 
-// Event listeners
-checkConnectionBtn.addEventListener("click", checkDatabaseConnection);
+// Initialize page functionality
+window.onload = function () {
+    checkDbConnection();
+    fetchTableData();
+    document.getElementById("resetSchema").addEventListener("click", resetSchema);
+};
 
-// Removed automatic status check on page load to avoid race conditions
+// Refresh displayed table data
+function fetchTableData() {
+    fetchAndDisplayData();
+}
