@@ -28,6 +28,8 @@ Liza, Victor, Linda
    - **Mac:** `./scripts/mac/db-tunnel.sh`
    - **WSL/Linux:** `./scripts/wsl/db-tunnel.sh`
 
+> Then just log in using your own cwl and password (not the oracle one)
+
 4. **Start application:**
    
    - **Windows:** `npm run dev`

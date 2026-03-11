@@ -1,7 +1,10 @@
-const oracledb = require('oracledb');
-const loadEnvFile = require('./utils/envUtil');
+const fs = require("fs");
+const path = require("path");
+const oracledb = require("oracledb");
+const loadEnvFile = require("./utils/envUtil");
 
-const envVariables = loadEnvFile('./.env');
+const projectRoot = path.resolve(__dirname, "..");
+const envVariables = loadEnvFile(path.join(projectRoot, ".env"));
 
 // Database configuration setup. Ensure your .env file has the required database credentials.
 const dbConfig = {
@@ -18,17 +21,17 @@ const dbConfig = {
 async function initializeConnectionPool() {
     try {
         await oracledb.createPool(dbConfig);
-        console.log('Connection pool started');
+        console.log("Connection pool started");
     } catch (err) {
-        console.error('Initialization error: ' + err.message);
+        console.error("Initialization error: " + err.message);
     }
 }
 
 async function closePoolAndExit() {
-    console.log('\nTerminating');
+    console.log("\nTerminating");
     try {
         await oracledb.getPool().close(10); // 10 seconds grace period for connections to finish
-        console.log('Pool closed');
+        console.log("Pool closed");
         process.exit(0);
     } catch (err) {
         console.error(err.message);
@@ -39,8 +42,8 @@ async function closePoolAndExit() {
 initializeConnectionPool();
 
 process
-    .once('SIGTERM', closePoolAndExit)
-    .once('SIGINT', closePoolAndExit);
+    .once("SIGTERM", closePoolAndExit)
+    .once("SIGINT", closePoolAndExit);
 
 
 // ----------------------------------------------------------
@@ -48,7 +51,7 @@ process
 async function withOracleDB(action) {
     let connection;
     try {
-        connection = await oracledb.getConnection(); // Gets a connection from the default pool 
+        connection = await oracledb.getConnection(); // Gets a connection from the default pool
         return await action(connection);
     } catch (err) {
         console.error(err);
@@ -79,7 +82,7 @@ async function testOracleConnection() {
 async function fetchTableData() {
     return await withOracleDB(async (connection) => {
         // Query the PROFILES table - change to any table you want to display
-        const result = await connection.execute('SELECT * FROM PROFILES');
+        const result = await connection.execute("SELECT * FROM PROFILES");
 
         // Extract column names from metadata
         const columns = result.metaData.map(col => col.name);
@@ -98,31 +101,30 @@ async function fetchTableData() {
 
 async function resetSchema() {
     return await withOracleDB(async (connection) => {
-        const fs = require('fs');
-        const sqlFile = fs.readFileSync('./database/schema.sql', 'utf8');
+        const sqlFile = fs.readFileSync(path.join(projectRoot, "database", "schema.sql"), "utf8");
 
-        console.log('Starting schema reset...');
+        console.log("Starting schema reset...");
 
         // Split by '/' to separate PL/SQL blocks from DDL
-        const parts = sqlFile.split('/');
+        const parts = sqlFile.split("/");
 
         // Execute the PL/SQL drop block first
         if (parts[0].trim()) {
-            console.log('Dropping existing tables...');
+            console.log("Dropping existing tables...");
             await connection.execute(parts[0].trim());
         }
 
         // Process remaining DDL statements - join all parts after first
-        const remainingSQL = parts.slice(1).join('/');
+        const remainingSQL = parts.slice(1).join("/");
 
         if (remainingSQL.trim()) {
             // Remove SQL comments and split by semicolon
             const cleanedSQL = remainingSQL
-                .replace(/\/\*[\s\S]*?\*\//g, '') // Remove /* */ comments
-                .replace(/--.*$/gm, '');           // Remove -- comments
+                .replace(/\/\*[\s\S]*?\*\//g, "") // Remove /* */ comments
+                .replace(/--.*$/gm, ""); // Remove -- comments
 
             const statements = cleanedSQL
-                .split(';')
+                .split(";")
                 .map(stmt => stmt.trim())
                 .filter(stmt => stmt.length > 0);
 
@@ -139,10 +141,10 @@ async function resetSchema() {
             }
         }
 
-        console.log('Schema reset completed successfully!');
+        console.log("Schema reset completed successfully!");
         return true;
     }).catch((err) => {
-        console.error('Reset schema error:', err);
+        console.error("Reset schema error:", err);
         return false;
     });
 }

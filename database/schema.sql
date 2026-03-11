@@ -2,7 +2,8 @@ begin
    for t in (
       select table_name
         from user_tables
-       where table_name in ( 'FOLLOWS',
+       where table_name in ( 'FILTERS',
+                             'FOLLOWS',
                              'GROUP_EVENTS',
                              'VIDEOS',
                              'PHOTOS_R1',
@@ -60,14 +61,13 @@ create table groups_r1 (
                                                                      'private' ) ),
    creation_date    date not null,
    profile_username varchar(50) not null,
-   category_name    varchar(100),
+   category_name    varchar(100) not null,
    primary key ( name ),
    foreign key ( profile_username )
       references profiles ( username )
          on delete cascade,
    foreign key ( category_name )
-      references category ( name )
-         on delete set null,
+      references category ( name ),
    foreign key ( member_count )
       references groups_r2 ( member_count )
          on delete cascade
@@ -106,11 +106,11 @@ create table report_r1 (
                                                    'resolved' ) ),
    topic            varchar(255) not null,
    incident_date    date not null,
-   profile_username varchar(50),
+   profile_username varchar(50) not null,
    primary key ( report_id ),
    foreign key ( profile_username )
       references profiles ( username )
-         on delete set null,
+         on delete cascade,
       foreign key ( incident_date,
                     status )
          references report_r2 ( incident_date,
@@ -178,6 +178,22 @@ create table photos_r1 (
          references photos_r2 ( format_type,
                                 dimensions )
             on delete cascade
+);
+
+/* ---------- FILTERS ---------- */
+create table filters (
+   name          varchar(100),
+   contrast      number(3) not null,
+   temperature   number(3) not null,
+   saturation    number(3) not null,
+   photo_post_id number(10),
+   primary key ( name ),
+   unique ( contrast,
+            temperature,
+            saturation ),
+   foreign key ( photo_post_id )
+      references photos_r1 ( post_id )
+         on delete cascade
 );
 
 /* ---------- GROUP EVENTS ---------- */
