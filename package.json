@@ -13,7 +13,6 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
-    "dotenv": "^17.2.4",
     "express": "^5.2.1",
     "oracledb": "^5.2.0"
   },

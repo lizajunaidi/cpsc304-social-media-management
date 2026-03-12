@@ -1,13 +1,13 @@
-require("dotenv").config();
-const express = require("express");
-const path = require("path");
+const express = require('express');
+const loadEnvFile = require('./backend/utils/envUtil');
+const envVariables = loadEnvFile('./.env');
 const { apiRouter } = require("./backend/appController");
 
 const app = express();
-const port = process.env.PORT || 3000;
+const port = envVariables.PORT || 65534;
 
 app.use(express.json());
-app.use(express.static(path.join(__dirname, "frontend")));
+app.use(express.static('frontend'));
 app.use("/api", apiRouter);
 
 app.listen(port, () => {
