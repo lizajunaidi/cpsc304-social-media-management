@@ -1,84 +1,50 @@
 # team_31
-Liza, Victor, Linda
 
-## Quick Start
+## How to Run
 
-### Prerequisites
-- Node.js (v14+)
-- Oracle Instant Client
-- SSH access to UBC CS Oracle database
-
-### Setup
-
-1. **Install dependencies:**
-   ```bash
-   npm install
-   ```
-
-2. **Configure Oracle Instant Client:**
-   
-   Choose your platform:
-   - **Windows:** `.\scripts\win\instantclient-setup.cmd`
-   - **Mac:** `./scripts/mac/instantclient-setup.sh`
-   - **WSL/Linux:** `./scripts/wsl/instantclient-setup.sh`
-
-3. **Start database tunnel** (separate terminal, keep running):
-   
-   - **Windows:** `.\scripts\win\db-tunnel.cmd`
-   - **Mac:** `./scripts/mac/db-tunnel.sh`
-   - **WSL/Linux:** `./scripts/wsl/db-tunnel.sh`
-
-4. **Start application:**
-   
-   - **Windows:** `.\local-start.cmd`
-   - **Mac/WSL/Linux:** `./local-start.sh`
-
-5. **Open:** http://localhost:65535
-
-### Optional: Run the App on `remote.students.cs.ubc.ca`
-
-If you want to run the Node server on the CS remote server instead of locally:
-
-1. **Copy the project to the remote server.**
-
-   You can either upload the project with `scp`, or SSH into `remote.students.cs.ubc.ca` and use `git clone` / `git pull`.
-
-2. **SSH into the remote server and go to the project directory.**
-
-3. **Create a `.env` file on the remote server if needed.**
+1. **SSH into the UBC CS undergrad remote server:**
 
    ```bash
-   touch .env
-   nano .env
+   ssh <your-cwl>@remote.students.cs.ubc.ca
    ```
 
-   Set at least your Oracle credentials in `.env`. The `remote-start.sh` script will update `ORACLE_HOST`, `ORACLE_PORT`, and `PORT` for the remote environment.
+2. **Move to your repo on the remote server.** If you have not copied it there yet, clone it first:
 
-4. **Start the app on the remote server.**
+   ```bash
+   cd <path-to-your-repo>
+   ```
+
+   or
+
+   ```bash
+   git clone <your-repo-url>
+   cd team_31
+   ```
+
+3. **Start the project on the remote server:**
 
    ```bash
    ./remote-start.sh
    ```
 
-   Keep that terminal running. When the server starts, it will print:
-   ```text
-   Example app listening on port <port-number>!
-   ```
+   > [!IMPORTANT]
+   > Remember the **port number** printed by this command. You will need it when setting up the tunnel on your local machine.
 
-   Note that port number.
+4. **Go back to your local machine and start the server tunnel script for your OS:**
 
-5. **From your local machine, start a tunnel to the remote server.**
+   - **macOS:** Run:
 
-   Use the tunnel command that matches your local machine:
-   - **Windows:** `.\scripts\win\server-tunnel.cmd`
-   - **Mac:** `./scripts/mac/server-tunnel.sh`
-   - **WSL/Linux:** `ssh -L <local-port>:localhost:<remote-port> <your-cwl>@remote.students.cs.ubc.ca`
+     ```bash
+     ./scripts/mac/server-tunnel.sh
+     ```
 
-   If you use the script, enter the remote port from step 4 when prompted.
+   - **Windows:** Run:
 
-6. **Open the local URL shown by the tunnel command.**
+     ```bat
+     .\scripts\win\server-tunnel.cmd
+     ```
 
-   The tunnel script will print a local URL such as `http://localhost:<local-port>`. Open that in your browser.
+   > [!IMPORTANT]
+   > After you run the command, the script will ask for a port number. Enter the same **port number** you recorded in step 3.
 
-### ER Diagram
-![er_diagram](frontend/images/er_diagram.png)
+5. **After the tunnel script starts,** look for a link like **`http://localhost:<port #>`** in the output and open it in your browser.
