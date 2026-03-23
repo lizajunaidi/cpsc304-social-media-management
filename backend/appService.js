@@ -1,0 +1,157 @@
+const fs = require("fs");
+const path = require("path");
+const oracledb = require("oracledb");
+const loadEnvFile = require("./utils/envUtil");
+
+const projectRoot = path.resolve(__dirname, "..");
+const envVariables = loadEnvFile(path.join(projectRoot, ".env"));
+
+// Database configuration setup. Ensure your .env file has the required database credentials.
+const dbConfig = {
+    user: envVariables.ORACLE_USER,
+    password: envVariables.ORACLE_PASS,
+    connectString: `${envVariables.ORACLE_HOST}:${envVariables.ORACLE_PORT}/${envVariables.ORACLE_DBNAME}`,
+    poolMin: 1,
+    poolMax: 3,
+    poolIncrement: 1,
+    poolTimeout: 60
+};
+
+// initialize connection pool
+async function initializeConnectionPool() {
+    try {
+        await oracledb.createPool(dbConfig);
+        console.log("Connection pool started");
+    } catch (err) {
+        console.error("Initialization error: " + err.message);
+    }
+}
+
+async function closePoolAndExit() {
+    console.log("\nTerminating");
+    try {
+        await oracledb.getPool().close(10); // 10 seconds grace period for connections to finish
+        console.log("Pool closed");
+        process.exit(0);
+    } catch (err) {
+        console.error(err.message);
+        process.exit(1);
+    }
+}
+
+initializeConnectionPool();
+
+process
+    .once("SIGTERM", closePoolAndExit)
+    .once("SIGINT", closePoolAndExit);
+
+
+// ----------------------------------------------------------
+// Wrapper to manage OracleDB actions, simplifying connection handling.
+async function withOracleDB(action) {
+    let connection;
+    try {
+        connection = await oracledb.getConnection(); // Gets a connection from the default pool
+        return await action(connection);
+    } catch (err) {
+        console.error(err);
+        throw err;
+    } finally {
+        if (connection) {
+            try {
+                await connection.close();
+            } catch (err) {
+                console.error(err);
+            }
+        }
+    }
+}
+
+
+// ----------------------------------------------------------
+// Core functions for database operations
+// Modify these functions, especially the SQL queries, based on your project's requirements and design.
+async function testOracleConnection() {
+    return await withOracleDB(async (connection) => {
+        return true;
+    }).catch(() => {
+        return false;
+    });
+}
+
+async function fetchTableData() {
+    return await withOracleDB(async (connection) => {
+        // Query the PROFILES table - change to any table you want to display
+        const result = await connection.execute("SELECT * FROM PROFILES");
+
+        // Extract column names from metadata
+        const columns = result.metaData.map(col => col.name);
+
+        return {
+            columns: columns,
+            data: result.rows
+        };
+    }).catch(() => {
+        return {
+            columns: [],
+            data: []
+        };
+    });
+}
+
+async function resetSchema() {
+    return await withOracleDB(async (connection) => {
+        const sqlFile = fs.readFileSync(path.join(projectRoot, "database", "schema.sql"), "utf8");
+
+        console.log("Starting schema reset...");
+
+        // Split by '/' to separate PL/SQL blocks from DDL
+        const parts = sqlFile.split("/");
+
+        // Execute the PL/SQL drop block first
+        if (parts[0].trim()) {
+            console.log("Dropping existing tables...");
+            await connection.execute(parts[0].trim());
+        }
+
+        // Process remaining DDL statements - join all parts after first
+        const remainingSQL = parts.slice(1).join("/");
+
+        if (remainingSQL.trim()) {
+            // Remove SQL comments and split by semicolon
+            const cleanedSQL = remainingSQL
+                .replace(/\/\*[\s\S]*?\*\//g, "") // Remove /* */ comments
+                .replace(/--.*$/gm, ""); // Remove -- comments
+
+            const statements = cleanedSQL
+                .split(";")
+                .map(stmt => stmt.trim())
+                .filter(stmt => stmt.length > 0);
+
+            console.log(`Executing ${statements.length} CREATE statements...`);
+
+            for (let i = 0; i < statements.length; i++) {
+                try {
+                    await connection.execute(statements[i], [], { autoCommit: true });
+                    console.log(`Statement ${i + 1} executed successfully`);
+                } catch (err) {
+                    console.error(`Error on statement ${i + 1}:`, err.message);
+                    throw err;
+                }
+            }
+        }
+
+        console.log("Schema reset completed successfully!");
+        return true;
+    }).catch((err) => {
+        console.error("Reset schema error:", err);
+        return false;
+    });
+}
+
+module.exports = {
+    testOracleConnection,
+    fetchTableData,
+    resetSchema,
+    withOracleDB
+};
