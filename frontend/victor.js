@@ -80,5 +80,19 @@ async function parseResults(response) {
 
 // Main function to send queries to backend
 async function sendQuery(query) {
-    // TODO
+    const response = await fetch("/api/table-data", {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ query })
+    });
+
+    if (!response.ok) {
+        console.error("Error fetching table data:", response.status);
+        return null;
+    }
+
+    const responseData = await response.json();
+    return responseData;
 }
