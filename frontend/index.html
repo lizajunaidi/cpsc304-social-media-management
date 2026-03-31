@@ -28,6 +28,36 @@
     <br>
     <hr><br>
 
+    <!-- Insert Post -->
+    <h2>Insert Post</h2>
+    <p>Build an INSERT query for POSTS using dropdown + input pairs. Required fields: id and profile_username.</p>
+
+    <div id="insertBuilderRow" class="insert-builder-row">
+        <select id="postColumnSelect" aria-label="Post column selector">
+            <option value="id">id</option>
+            <option value="caption">caption</option>
+            <option value="hashtag">hashtag</option>
+            <option value="location">location</option>
+            <option value="profile_username">profile_username</option>
+        </select>
+        <input id="postValueInput" type="text" placeholder="Enter value for selected column" />
+        <button id="addPostField" type="button">Add field</button>
+    </div>
+
+    <div id="postFieldList" class="post-field-list"></div>
+
+    <div class="insert-actions">
+        <button id="insertPostBtn" type="button">Insert Post</button>
+        <button id="clearPostFieldsBtn" type="button">Clear fields</button>
+    </div>
+
+    <div class="sql-preview-label">Query preview:</div>
+    <pre id="postSqlPreview" class="sql-preview">INSERT INTO posts (...) VALUES (...)</pre>
+    <div id="insertPostMsg"></div>
+
+    <br>
+    <hr><br>
+
     <!-- View Table Data -->
     <h2>View Table Data</h2>
     <p>Table columns are generated dynamically from the query.</p>

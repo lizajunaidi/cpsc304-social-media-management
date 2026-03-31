@@ -34,4 +34,23 @@ apiRouter.post("/reset-schema", async (req, res) => {
     }
 });
 
+// Insert into POSTS with dynamic column/value pairs
+apiRouter.post("/insert-post", async (req, res) => {
+    const { fields } = req.body;
+
+    try {
+        const result = await appService.insertPost(fields);
+        if (result.success) {
+            res.json(result);
+        } else {
+            res.status(400).json(result);
+        }
+    } catch (err) {
+        res.status(500).json({
+            success: false,
+            message: "Unexpected server error while inserting post."
+        });
+    }
+});
+
 module.exports = { apiRouter };

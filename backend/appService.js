@@ -149,9 +149,139 @@ async function resetSchema() {
     });
 }
 
+async function insertPost(fields) {
+    const allowedColumns = ["id", "caption", "hashtag", "location", "profile_username"];
+    const requiredColumns = ["id", "profile_username"];
+
+    if (!Array.isArray(fields) || fields.length === 0) {
+        return {
+            success: false,
+            message: "Provide at least one column/value pair for the insert."
+        };
+    }
+
+    const seen = new Set();
+    const sanitizedFields = [];
+
+    for (const field of fields) {
+        const rawColumn = (field?.column || "").trim().toLowerCase();
+        const rawValue = (field?.value || "").toString().trim();
+
+        if (!allowedColumns.includes(rawColumn)) {
+            return {
+                success: false,
+                message: `Invalid column '${field?.column || ""}'.`
+            };
+        }
+
+        if (seen.has(rawColumn)) {
+            return {
+                success: false,
+                message: `Column '${rawColumn}' appears more than once.`
+            };
+        }
+
+        if (rawValue.length === 0) {
+            return {
+                success: false,
+                message: `Value for '${rawColumn}' cannot be empty.`
+            };
+        }
+
+        seen.add(rawColumn);
+        sanitizedFields.push({ column: rawColumn, value: rawValue });
+    }
+
+    for (const requiredColumn of requiredColumns) {
+        if (!seen.has(requiredColumn)) {
+            return {
+                success: false,
+                message: `Missing required column '${requiredColumn}'.`
+            };
+        }
+    }
+
+    const idEntry = sanitizedFields.find(item => item.column === "id");
+    if (!/^\d+$/.test(idEntry.value)) {
+        return {
+            success: false,
+            message: "The 'id' value must be a positive integer."
+        };
+    }
+
+    const parsedId = Number(idEntry.value);
+    if (!Number.isInteger(parsedId) || parsedId <= 0) {
+        return {
+            success: false,
+            message: "The 'id' value must be a positive integer."
+        };
+    }
+
+    return await withOracleDB(async (connection) => {
+        const profileEntry = sanitizedFields.find(item => item.column === "profile_username");
+        const profileCheck = await connection.execute(
+            "SELECT 1 FROM profiles WHERE username = :username",
+            { username: profileEntry.value }
+        );
+
+        if (profileCheck.rows.length === 0) {
+            return {
+                success: false,
+                message: `Cannot insert post: profile_username '${profileEntry.value}' does not exist in PROFILES.`
+            };
+        }
+
+        const columns = sanitizedFields.map(item => item.column);
+        const bindNames = columns.map((_, index) => `:v${index + 1}`);
+        const binds = {};
+
+        sanitizedFields.forEach((item, index) => {
+            const bindKey = `v${index + 1}`;
+            binds[bindKey] = item.column === "id" ? parsedId : item.value;
+        });
+
+        const insertSQL = `INSERT INTO posts (${columns.join(", ")}) VALUES (${bindNames.join(", ")})`;
+
+        try {
+            await connection.execute(insertSQL, binds, { autoCommit: true });
+            return {
+                success: true,
+                message: "Post inserted successfully."
+            };
+        } catch (err) {
+            if (err && err.message) {
+                if (err.message.includes("ORA-00001")) {
+                    return {
+                        success: false,
+                        message: "Insert rejected: a post with this id already exists."
+                    };
+                }
+
+                if (err.message.includes("ORA-12899")) {
+                    return {
+                        success: false,
+                        message: "Insert rejected: one or more values are too long for their column."
+                    };
+                }
+            }
+
+            return {
+                success: false,
+                message: "Insert failed due to a database constraint or data type error."
+            };
+        }
+    }).catch(() => {
+        return {
+            success: false,
+            message: "Unable to reach the database for insert."
+        };
+    });
+}
+
 module.exports = {
     testOracleConnection,
     fetchTableData,
     resetSchema,
+    insertPost,
     withOracleDB
 };
