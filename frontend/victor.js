@@ -102,14 +102,14 @@ async function parseResults(tableId, response) {
     // Data exists
 
     // Add column headers
-    columns.array.forEach((column) => {
+    columns.forEach((column) => {
         const th = document.createElement('th');
         th.textContent = column;
         table.querySelector('thead tr').appendChild(th);
     });
 
     // Add data rows
-    data.array.forEach((row) => {
+    data.forEach((row) => {
         const tr = document.createElement('tr');
         row.forEach((cell) => {
             const td = document.createElement('td');
