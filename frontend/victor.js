@@ -72,3 +72,13 @@ const divisionQuery = `
   )
   ORDER BY c1.name
 `;
+
+// Helper function to parse query results
+async function parseResults(response) {
+    // TODO
+}
+
+// Main function to send queries to backend
+async function sendQuery(query) {
+    // TODO
+}
