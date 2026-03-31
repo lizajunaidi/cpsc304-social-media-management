@@ -75,10 +75,10 @@ const divisionQuery = `
 
 // Mapping of tableId to corresponding query
 const QUERY_BY_TABLE_ID = {
-    aggGroupBy: aggGroupByQuery,
-    aggHaving: aggHavingQuery,
-    nestedAggGroupBy: nestedAggGroupByQuery,
-    division: divisionQuery,
+    groupByTable: aggGroupByQuery,
+    havingTable: aggHavingQuery,
+    nestedGroupByTable: nestedAggGroupByQuery,
+    divisionTable: divisionQuery,
 };
 
 // --------------------------------------------------
@@ -160,8 +160,8 @@ async function runQuery(tableId) {
 
 // On page load, add event listeners to buttons
 window.onload = function () {
-    document.getElementById("groupByQuery").addEventListener("click", () => runQuery("aggGroupBy"));
-    document.getElementById("havingQuery").addEventListener("click", () => runQuery("aggHaving"));
-    document.getElementById("nestedGroupByQuery").addEventListener("click", () => runQuery("nestedAggGroupBy"));
-    document.getElementById("divisionQuery").addEventListener("click", () => runQuery("division"));
+    document.getElementById("groupByQuery").addEventListener("click", () => runQuery("groupByTable"));
+    document.getElementById("havingQuery").addEventListener("click", () => runQuery("havingTable"));
+    document.getElementById("nestedGroupByQuery").addEventListener("click", () => runQuery("nestedGroupByTable"));
+    document.getElementById("divisionQuery").addEventListener("click", () => runQuery("divisionTable"));
 }
