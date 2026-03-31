@@ -36,10 +36,10 @@ apiRouter.post("/reset-schema", async (req, res) => {
 
 // Insert into POSTS with dynamic column/value pairs
 apiRouter.post("/insert-post", async (req, res) => {
-    const { fields } = req.body;
+    const { sqlQuery } = req.body;
 
     try {
-        const result = await appService.insertPost(fields);
+        const result = await appService.insertPost(sqlQuery);
         if (result.success) {
             res.json(result);
         } else {
