@@ -125,3 +125,11 @@ async function runQuery(tableId) {
         console.error("Error running query:", err);
     }
 }
+
+// On page load, add event listeners to buttons
+window.onload = function () {
+    document.getElementById("groupByQuery").addEventListener("click", () => runQuery("aggGroupBy"));
+    document.getElementById("havingQuery").addEventListener("click", () => runQuery("aggHaving"));
+    document.getElementById("nestedGroupByQuery").addEventListener("click", () => runQuery("nestedAggGroupBy"));
+    document.getElementById("divisionQuery").addEventListener("click", () => runQuery("division"));
+}
