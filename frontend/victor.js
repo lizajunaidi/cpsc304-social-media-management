@@ -85,9 +85,41 @@ const QUERY_BY_TABLE_ID = {
 
 // Helper function to parse query results
 async function parseResults(tableId, response) {
-    // TODO
-    const columns = response.columns || [];
-    const rows = response.data || [];
+    const table = document.getElementById(tableId);
+    const columns = response.columns;
+    const data = response.data;
+
+    if (!columns || columns.length === 0) {
+        console.log(`No columns returned for ${tableId}`);
+
+        // Create a header cell to indicate no data
+        const headerCell = document.createElement('th');
+        headerCell.textContent = 'No data';
+        table.querySelector('thead tr').appendChild(headerCell);
+        return;
+    }
+
+    // Data exists
+
+    // Add column headers
+    columns.array.forEach((column) => {
+        const th = document.createElement('th');
+        th.textContent = column;
+        table.querySelector('thead tr').appendChild(th);
+    });
+
+    // Add data rows
+    data.array.forEach((row) => {
+        const tr = document.createElement('tr');
+        row.forEach((cell) => {
+            const td = document.createElement('td');
+            td.textContent = cell;
+            tr.appendChild(td);
+        });
+
+        table.querySelector('tbody').appendChild(tr);
+    });
+
 }
 
 // Main function to send queries to backend
