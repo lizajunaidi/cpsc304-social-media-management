@@ -73,9 +73,21 @@ const divisionQuery = `
   ORDER BY c1.name
 `;
 
+// Mapping of tableId to corresponding query
+const QUERY_BY_TABLE_ID = {
+    aggGroupBy: aggGroupByQuery,
+    aggHaving: aggHavingQuery,
+    nestedAggGroupBy: nestedAggGroupByQuery,
+    division: divisionQuery,
+};
+
+// --------------------------------------------------
+
 // Helper function to parse query results
-async function parseResults(response) {
+async function parseResults(tableId, response) {
     // TODO
+    const columns = response.columns || [];
+    const rows = response.data || [];
 }
 
 // Main function to send queries to backend
@@ -95,4 +107,21 @@ async function sendQuery(query) {
 
     const responseData = await response.json();
     return responseData;
+}
+
+// Entry point
+async function runQuery(tableId) {
+    try {
+        const query = QUERY_BY_TABLE_ID[tableId];
+        if (!query) {
+            console.error(`Invalid tableId: ${tableId}`);
+            return;
+        }
+
+        const responseData = await sendQuery(query);
+        parseResults(tableId, responseData);
+        console.log(`Query for ${tableId} executed successfully.`);
+    } catch (err) {
+        console.error("Error running query:", err);
+    }
 }
