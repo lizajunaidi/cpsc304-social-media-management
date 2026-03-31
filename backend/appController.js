@@ -19,15 +19,34 @@ apiRouter.get("/check-db-connection", async (req, res) => {
 });
 
 // Get table data - customize query in appService.js
-apiRouter.get("/table-data", async (req, res) => {
-    const result = await appService.fetchTableData();
-    res.json(result);
+apiRouter.post("/table-data", async (req, res) => {
+    try {
+
+        // TODO - Add validation input here??
+        const result = await appService.fetchTableData(req.body.query);
+        res.json(result);
+    } catch (err) {
+        console.error("/table-data error:", err);
+        res.status(500).json({
+            success: false
+        });
+    }
 });
 
 // Reset schema - runs database/schema.sql
 apiRouter.post("/reset-schema", async (req, res) => {
     const resetResult = await appService.resetSchema();
     if (resetResult) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false });
+    }
+});
+
+// Seed data - runs database/seed.sql
+apiRouter.post("/seed-data", async (req, res) => {
+    const seedResult = await appService.seedData();
+    if (seedResult) {
         res.json({ success: true });
     } else {
         res.status(500).json({ success: false });

@@ -79,10 +79,10 @@ async function testOracleConnection() {
     });
 }
 
-async function fetchTableData() {
+async function fetchTableData(sqlQuery) {
     return await withOracleDB(async (connection) => {
-        // Query the PROFILES table - change to any table you want to display
-        const result = await connection.execute("SELECT * FROM PROFILES");
+        // Query the custom SQL query passed as an argument
+        const result = await connection.execute(sqlQuery);
 
         // Extract column names from metadata
         const columns = result.metaData.map(col => col.name);
@@ -90,11 +90,6 @@ async function fetchTableData() {
         return {
             columns: columns,
             data: result.rows
-        };
-    }).catch(() => {
-        return {
-            columns: [],
-            data: []
         };
     });
 }
@@ -149,9 +144,46 @@ async function resetSchema() {
     });
 }
 
+async function seedData() {
+    return await withOracleDB(async (connection) => {
+        const sqlFile = fs.readFileSync(path.join(projectRoot, "database", "seed.sql"), "utf8");
+
+        console.log("Starting seed data load...");
+
+        // Remove SQL comments before splitting into statements.
+        const cleanedSQL = sqlFile
+            .replace(/\/\*[\s\S]*?\*\//g, "")
+            .replace(/--.*$/gm, "");
+
+        // Split on semicolons that are outside single-quoted strings.
+        const statements = cleanedSQL
+            .split(/;(?=(?:[^']*'[^']*')*[^']*$)/g)
+            .map((stmt) => stmt.trim())
+            .filter((stmt) => stmt.length > 0 && !/^commit$/i.test(stmt));
+
+        console.log(`Executing ${statements.length} seed statements...`);
+
+        for (let i = 0; i < statements.length; i++) {
+            try {
+                await connection.execute(statements[i], [], { autoCommit: true });
+            } catch (err) {
+                console.error(`Seed error on statement ${i + 1}:`, err.message);
+                throw err;
+            }
+        }
+
+        console.log("Seed data load completed successfully!");
+        return true;
+    }).catch((err) => {
+        console.error("Seed data error:", err);
+        return false;
+    });
+}
+
 module.exports = {
     testOracleConnection,
     fetchTableData,
     resetSchema,
+    seedData,
     withOracleDB
 };
