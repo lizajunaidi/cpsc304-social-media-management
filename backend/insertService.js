@@ -35,7 +35,7 @@ function splitByCommaOutsideQuotes(input) {
     return tokens;
 }
 
-function parseInsertPostQuery(sqlQuery) {
+function parseInsertQuery(sqlQuery) {
     if (typeof sqlQuery !== "string" || sqlQuery.trim().length === 0) {
         return { success: false, message: "Provide a non-empty INSERT query." };
     }
@@ -108,8 +108,8 @@ function parseInsertPostQuery(sqlQuery) {
     return { success: true, sanitizedFields };
 }
 
-async function insertPost(withOracleDB, sqlQuery) {
-    const parseResult = parseInsertPostQuery(sqlQuery);
+async function insert(withOracleDB, sqlQuery) {
+    const parseResult = parseInsertQuery(sqlQuery);
     if (!parseResult.success) {
         return parseResult;
     }
@@ -178,5 +178,5 @@ async function insertPost(withOracleDB, sqlQuery) {
 }
 
 module.exports = {
-    insertPost
+    insert
 };

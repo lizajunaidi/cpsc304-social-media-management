@@ -1,4 +1,4 @@
-function createInsertPostFeature(refreshTableCallback) {
+function createInsertFeature(refreshTableCallback) {
     const postInsertFields = [];
 
     function renderPostFields() {
@@ -28,7 +28,7 @@ function createInsertPostFeature(refreshTableCallback) {
         });
     }
 
-    function buildPostInsertQuery() {
+    function buildInsertQuery() {
         if (postInsertFields.length === 0) {
             return '';
         }
@@ -43,7 +43,7 @@ function createInsertPostFeature(refreshTableCallback) {
 
     function renderPostSqlPreview() {
         const previewElem = document.getElementById('postSqlPreview');
-        const sqlQuery = buildPostInsertQuery();
+        const sqlQuery = buildInsertQuery();
 
         if (!sqlQuery) {
             previewElem.textContent = 'INSERT INTO posts (...) VALUES (...)';
@@ -54,7 +54,7 @@ function createInsertPostFeature(refreshTableCallback) {
     }
 
     function clearInsertMessage() {
-        const messageElem = document.getElementById('insertPostMsg');
+        const messageElem = document.getElementById('insertMsg');
         messageElem.textContent = '';
         messageElem.className = '';
     }
@@ -62,7 +62,7 @@ function createInsertPostFeature(refreshTableCallback) {
     function addPostField() {
         const columnElem = document.getElementById('postColumnSelect');
         const valueElem = document.getElementById('postValueInput');
-        const messageElem = document.getElementById('insertPostMsg');
+        const messageElem = document.getElementById('insertMsg');
 
         const column = columnElem.value;
         const value = valueElem.value.trim();
@@ -103,11 +103,11 @@ function createInsertPostFeature(refreshTableCallback) {
         clearInsertMessage();
     }
 
-    async function insertPost() {
-        const messageElem = document.getElementById('insertPostMsg');
+    async function insert() {
+        const messageElem = document.getElementById('insertMsg');
         const hasId = postInsertFields.some(item => item.column === 'id');
         const hasProfileUsername = postInsertFields.some(item => item.column === 'profile_username');
-        const sqlQuery = buildPostInsertQuery();
+        const sqlQuery = buildInsertQuery();
 
         if (postInsertFields.length === 0) {
             messageElem.textContent = 'Add at least one field before inserting.';
@@ -127,7 +127,7 @@ function createInsertPostFeature(refreshTableCallback) {
             return;
         }
 
-        const response = await fetch('/api/insert-post', {
+        const response = await fetch('/api/insert', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -151,7 +151,7 @@ function createInsertPostFeature(refreshTableCallback) {
     return {
         init() {
             document.getElementById('addPostField').addEventListener('click', addPostField);
-            document.getElementById('insertPostBtn').addEventListener('click', insertPost);
+            document.getElementById('insertBtn').addEventListener('click', insert);
             document.getElementById('clearPostFieldsBtn').addEventListener('click', clearPostFields);
             renderPostFields();
             renderPostSqlPreview();
@@ -159,7 +159,7 @@ function createInsertPostFeature(refreshTableCallback) {
     };
 }
 
-function initInsertPostFeature(refreshTableCallback) {
-    const feature = createInsertPostFeature(refreshTableCallback);
+function initInsertFeature(refreshTableCallback) {
+    const feature = createInsertFeature(refreshTableCallback);
     feature.init();
 }

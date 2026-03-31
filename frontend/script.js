@@ -87,7 +87,7 @@ window.onload = function () {
     checkDbConnection();
     fetchTableData();
     document.getElementById("resetSchema").addEventListener("click", resetSchema);
-    initInsertPostFeature(fetchTableData);
+    initInsertFeature(fetchTableData);
 };
 
 // Refresh displayed table data

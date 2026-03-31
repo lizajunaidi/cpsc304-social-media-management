@@ -2,7 +2,7 @@ const fs = require("fs");
 const path = require("path");
 const oracledb = require("oracledb");
 const loadEnvFile = require("./utils/envUtil");
-const { insertPost: runInsertPost } = require("./insertPostService");
+const { insert: runInsert } = require("./insertService");
 
 const projectRoot = path.resolve(__dirname, "..");
 const envVariables = loadEnvFile(path.join(projectRoot, ".env"));
@@ -150,14 +150,14 @@ async function resetSchema() {
     });
 }
 
-async function insertPost(sqlQuery) {
-    return runInsertPost(withOracleDB, sqlQuery);
+async function insert(sqlQuery) {
+    return runInsert(withOracleDB, sqlQuery);
 }
 
 module.exports = {
     testOracleConnection,
     fetchTableData,
     resetSchema,
-    insertPost,
+    insert,
     withOracleDB
 };
