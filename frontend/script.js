@@ -82,11 +82,28 @@ async function resetSchema() {
     }
 }
 
+// Seed database with initial data
+async function seedData() {
+    const response = await fetch("/api/seed-data", {
+        method: 'POST'
+    });
+    const responseData = await response.json();
+
+    const messageElement = document.getElementById('seedResultMsg');
+    if (responseData.success) {
+        messageElement.textContent = "Data seeded successfully!";
+        fetchTableData();
+    } else {
+        messageElement.textContent = "Error seeding data!";
+    }
+}
+
 // Initialize page functionality
 window.onload = function () {
     checkDbConnection();
     fetchTableData();
     document.getElementById("resetSchema").addEventListener("click", resetSchema);
+    document.getElementById("seedData").addEventListener("click", seedData);
 };
 
 // Refresh displayed table data
