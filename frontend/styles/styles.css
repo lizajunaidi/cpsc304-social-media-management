@@ -171,10 +171,20 @@ button:hover {
     font-weight: bold;
 }
 
-.error-msg {
+.error-msg,
+.success-msg,
+.message-error,
+.message-success {
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+.error-msg,
+.message-error {
     color: #b00020;
 }
 
-.success-msg {
+.success-msg,
+.message-success {
     color: #1b5e20;
 }
