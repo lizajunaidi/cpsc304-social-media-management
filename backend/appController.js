@@ -53,4 +53,22 @@ apiRouter.post("/seed-data", async (req, res) => {
     }
 });
 
+apiRouter.post("/delete", async (req, res) => {
+    const { sqlQuery } = req.body;
+
+    try {
+        const result = await appService.deleteVideo(sqlQuery);
+        if (result.success) {
+            res.json(result);
+        } else {
+            res.status(400).json(result);
+        }
+    } catch (err) {
+        res.status(500).json({
+            success: false,
+            message: "Unexpected server error while deleting video."
+        });
+    }
+});
+
 module.exports = { apiRouter };
