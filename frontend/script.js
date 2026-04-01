@@ -121,7 +121,3 @@ window.onload = function () {
     initReportSelectionFeature();
 };
 
-// Refresh displayed table data
-function fetchTableData() {
-    fetchAndDisplayData();
-};
