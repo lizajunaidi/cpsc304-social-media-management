@@ -53,4 +53,29 @@ apiRouter.post("/insert", async (req, res) => {
     }
 });
 
+// Show existing GROUP_EVENTS tuples for update selection
+apiRouter.get("/group-events", async (req, res) => {
+    const result = await appService.fetchGroupEvents();
+    res.json(result);
+});
+
+// Update GROUP_EVENTS non-primary key attributes for a selected tuple
+apiRouter.post("/update-group-event", async (req, res) => {
+    const { sqlQuery } = req.body;
+
+    try {
+        const result = await appService.updateGroupEvent(sqlQuery);
+        if (result.success) {
+            res.json(result);
+        } else {
+            res.status(400).json(result);
+        }
+    } catch (err) {
+        res.status(500).json({
+            success: false,
+            message: "Unexpected server error while updating group event."
+        });
+    }
+});
+
 module.exports = { apiRouter };

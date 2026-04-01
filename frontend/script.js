@@ -88,6 +88,7 @@ window.onload = function () {
     fetchTableData();
     document.getElementById("resetSchema").addEventListener("click", resetSchema);
     initInsertFeature(fetchTableData);
+    initGroupEventUpdateFeature(fetchTableData);
 };
 
 // Refresh displayed table data

@@ -148,6 +148,22 @@ button:hover {
     font-weight: bold;
 }
 
+#groupEventTupleSelect {
+    margin: 8px 0 12px;
+    padding: 8px;
+    font-size: 1rem;
+}
+
+.group-event-tuples-container {
+    overflow-x: auto;
+    margin-bottom: 12px;
+}
+
+#groupEventUpdateMsg {
+    margin-top: 8px;
+    font-weight: bold;
+}
+
 .error-msg {
     color: #b00020;
 }

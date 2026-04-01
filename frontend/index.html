@@ -58,6 +58,47 @@
     <br>
     <hr><br>
 
+    <!-- Update Group_Events -->
+    <h2>Update Group_Events</h2>
+    <p>Select an existing tuple by primary key, then update one or more non-primary key attributes.</p>
+
+    <label for="groupEventTupleSelect">Select tuple (group_name | event_title):</label>
+    <select id="groupEventTupleSelect" aria-label="Group event tuple selector"></select>
+
+    <div class="group-event-tuples-container">
+        <table id="groupEventTupleTable" border="1">
+            <thead>
+                <tr id="groupEventTupleHeader"></tr>
+            </thead>
+            <tbody id="groupEventTupleBody"></tbody>
+        </table>
+    </div>
+
+    <div id="groupEventUpdateBuilderRow" class="insert-builder-row">
+        <select id="groupEventUpdateColumnSelect" aria-label="Group event update column selector">
+            <option value="event_date">event_date (YYYY-MM-DD)</option>
+            <option value="start_time">start_time</option>
+            <option value="end_time">end_time</option>
+            <option value="event_location">event_location</option>
+        </select>
+        <input id="groupEventUpdateValueInput" type="text" placeholder="Enter value for selected update column" />
+        <button id="addGroupEventUpdateField" type="button">Add update field</button>
+    </div>
+
+    <div id="groupEventUpdateFieldList" class="post-field-list"></div>
+
+    <div class="insert-actions">
+        <button id="updateGroupEventBtn" type="button">Update</button>
+        <button id="clearGroupEventUpdateFieldsBtn" type="button">Clear fields</button>
+    </div>
+
+    <div class="sql-preview-label">Query preview:</div>
+    <pre id="groupEventUpdateSqlPreview" class="sql-preview">UPDATE group_events SET ... WHERE group_name = ... AND event_title = ...</pre>
+    <div id="groupEventUpdateMsg"></div>
+
+    <br>
+    <hr><br>
+
     <!-- View Table Data -->
     <h2>View Table Data</h2>
     <p>Table columns are generated dynamically from the query.</p>
@@ -72,6 +113,7 @@
     </table>
 
     <script src="./insert.js"></script>
+    <script src="./update.js"></script>
     <script src="./script.js"></script>
 </body>
 
