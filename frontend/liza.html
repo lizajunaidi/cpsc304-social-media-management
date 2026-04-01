@@ -43,26 +43,22 @@
         <pre id="deleteSqlPreview" class="sql-preview">DELETE FROM videos WHERE post_id = ...</pre>
         <div id="deleteMsg"></div>
 
-        <!-- Join (Profiles/Groups) -->
-        <h2>Join (Profiles/Groups)</h2>
-        <p>Enter a username to find all groups that profile belongs to.</p>
-
+        <!-- Join (Groups/Category) -->
+        <h2>Join (Groups/Category)</h2>
+        <p>Enter a category name to find all groups in that category.</p>
+        
         <div>
-            <input id="joinUsernameInput" type="text" placeholder="Enter username (e.g. Linda)" />
+            <input id="joinUsernameInput" type="text" placeholder="Enter category name (e.g. Sports)" />
             <button id="joinBtn" type="button">Run Query</button>
         </div>
-
+        
         <div class="sql-preview-label">Query preview:</div>
-        <pre id="joinSqlPreview"
-            class="sql-preview">SELECT p.username, p.display_name, g.name, g.privacy_setting, g.creation_date FROM profiles p JOIN groups_r1 g ON p.username = g.profile_username WHERE p.username = ...</pre>
+        <pre id="joinSqlPreview" class="sql-preview">SELECT g.name, g.privacy_setting, g.creation_date, g.member_count, c.name AS category, c.colour, c.icon FROM groups_r1 g JOIN category c ON g.category_name = c.name WHERE c.name = ...</pre>
         <div id="joinResultMsg"></div>
         <table id="joinTable">
-            <thead>
-                <tr></tr>
-            </thead>
+            <thead><tr></tr></thead>
             <tbody></tbody>
         </table>
-
     </main>
     <script src="./delete.js"></script>
     <script>
