@@ -116,4 +116,8 @@ window.onload = function () {
     fetchTableData();
     document.getElementById("resetSchema").addEventListener("click", resetSchema);
     document.getElementById("seedData").addEventListener("click", seedData);
+    initInsertFeature(fetchTableData);
+    initGroupEventUpdateFeature(fetchTableData);
+    initReportSelectionFeature();
 };
+

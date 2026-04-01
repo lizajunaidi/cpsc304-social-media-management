@@ -27,12 +27,129 @@
 
     <br>
     <hr><br>
-
+  
     <!-- Seed Data -->
     <h2>Seed Data</h2>
     <p>If you wish to seed the database with initial data press the seed button.</p>
     <button id="seedData">seed</button><br>
     <div id="seedResultMsg"></div>
+  
+    <br>
+    <hr><br>
+
+    <!-- Insert -->
+    <h2>Insert (Posts)</h2>
+    <p>Build an INSERT query for POSTS using dropdown + input pairs. Required fields: id and profile_username.</p>
+
+    <div id="insertBuilderRow" class="insert-builder-row">
+        <select id="postColumnSelect" aria-label="Post column selector">
+            <option value="id">id</option>
+            <option value="caption">caption</option>
+            <option value="hashtag">hashtag</option>
+            <option value="location">location</option>
+            <option value="profile_username">profile_username</option>
+        </select>
+        <input id="postValueInput" type="text" placeholder="Enter value for selected column" />
+        <button id="addPostField" type="button">Add field</button>
+    </div>
+
+    <div id="postFieldList" class="post-field-list"></div>
+
+    <div class="insert-actions">
+        <button id="insertBtn" type="button">Insert</button>
+        <button id="clearPostFieldsBtn" type="button">Clear fields</button>
+    </div>
+
+    <div class="sql-preview-label">Query preview:</div>
+    <pre id="postSqlPreview" class="sql-preview">INSERT INTO posts (...) VALUES (...)</pre>
+    <div id="insertMsg"></div>
+
+    <br>
+    <hr><br>
+
+    <!-- Update Group_Events -->
+    <h2>Update (Group_Events)</h2>
+    <p>Select an existing tuple by primary key, then update one or more non-primary key attributes.</p>
+
+    <label for="groupEventTupleSelect">Select tuple (group_name | event_title):</label>
+    <select id="groupEventTupleSelect" aria-label="Group event tuple selector"></select>
+
+    <div class="group-event-tuples-container">
+        <table id="groupEventTupleTable" border="1">
+            <thead>
+                <tr id="groupEventTupleHeader"></tr>
+            </thead>
+            <tbody id="groupEventTupleBody"></tbody>
+        </table>
+    </div>
+
+    <div id="groupEventUpdateBuilderRow" class="insert-builder-row">
+        <select id="groupEventUpdateColumnSelect" aria-label="Group event update column selector">
+            <option value="event_date">event_date (YYYY-MM-DD)</option>
+            <option value="start_time">start_time</option>
+            <option value="end_time">end_time</option>
+            <option value="event_location">event_location</option>
+        </select>
+        <input id="groupEventUpdateValueInput" type="text" placeholder="Enter value for selected update column" />
+        <button id="addGroupEventUpdateField" type="button">Add update field</button>
+    </div>
+
+    <div id="groupEventUpdateFieldList" class="post-field-list"></div>
+
+    <div class="insert-actions">
+        <button id="updateGroupEventBtn" type="button">Update</button>
+        <button id="clearGroupEventUpdateFieldsBtn" type="button">Clear fields</button>
+    </div>
+
+    <div class="sql-preview-label">Query preview:</div>
+    <pre id="groupEventUpdateSqlPreview" class="sql-preview">UPDATE group_events SET ... WHERE group_name = ... AND event_title = ...</pre>
+    <div id="groupEventUpdateMsg"></div>
+
+    <br>
+    <hr><br>
+
+    <!-- Selection on Reports -->
+    <h2>Selection (Reports)</h2>
+    <p>Add any number of conditions and chain them with AND/OR to search REPORT_R1 tuples.</p>
+
+    <div class="insert-builder-row">
+        <select id="reportColumnSelect" aria-label="Reports selection column selector">
+            <option value="report_id">report_id</option>
+            <option value="status">status</option>
+            <option value="topic">topic</option>
+            <option value="incident_date">incident_date</option>
+            <option value="profile_username">profile_username</option>
+        </select>
+
+        <select id="reportOperatorSelect" aria-label="Reports selection operator selector"></select>
+
+        <input id="reportValueInput" type="text" placeholder="Enter value for selected condition" />
+
+        <select id="reportConnectorSelect" aria-label="Reports selection connector selector">
+            <option value="AND">AND</option>
+            <option value="OR">OR</option>
+        </select>
+
+        <button id="addReportClauseBtn" type="button">Add condition</button>
+    </div>
+
+    <div id="reportClauseList" class="post-field-list"></div>
+
+    <div class="insert-actions">
+        <button id="runReportSelectionBtn" type="button">Search Reports</button>
+        <button id="clearReportClausesBtn" type="button">Clear conditions</button>
+    </div>
+
+    <div class="sql-preview-label">Query preview:</div>
+    <pre id="reportSelectionSqlPreview" class="sql-preview">SELECT * FROM report_r1;</pre>
+    <div id="reportSelectionMsg"></div>
+
+    <table id="reportSelectionTable" border="1">
+        <thead>
+            <tr id="reportSelectionHeader"></tr>
+        </thead>
+        <tbody id="reportSelectionBody"></tbody>
+    </table>
 
     <br>
     <hr><br>
@@ -50,6 +167,9 @@
         </tbody>
     </table>
 
+    <script src="./insert.js"></script>
+    <script src="./update.js"></script>
+    <script src="./selection.js"></script>
     <script src="./script.js"></script>
 </body>
 
