@@ -90,6 +90,14 @@ button:hover {
     font-weight: bold;
 }
 
+.message-success {
+    color: #1b7f3a;
+}
+
+.message-error {
+    color: #b42318;
+}
+
 #dbStatus {
     font-weight: bold;
 }

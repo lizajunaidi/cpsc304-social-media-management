@@ -35,6 +35,7 @@ apiRouter.post("/table-data", async (req, res) => {
 
 // Reset schema - runs database/schema.sql
 apiRouter.post("/reset-schema", async (req, res) => {
+    // Call appService to run schema.sql
     const resetResult = await appService.resetSchema();
     if (resetResult) {
         res.json({ success: true });
@@ -45,6 +46,7 @@ apiRouter.post("/reset-schema", async (req, res) => {
 
 // Seed data - runs database/seed.sql
 apiRouter.post("/seed-data", async (req, res) => {
+    // Call appService to run seed.sql
     const seedResult = await appService.seedData();
     if (seedResult) {
         res.json({ success: true });
