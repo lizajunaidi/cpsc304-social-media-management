@@ -2,6 +2,9 @@ const fs = require("fs");
 const path = require("path");
 const oracledb = require("oracledb");
 const loadEnvFile = require("./utils/envUtil");
+const { insert: runInsert } = require("./insertService");
+const { updateGroupEvent: runGroupEventUpdate } = require("./updateService");
+const { selectReports: runSelectReports } = require("./selectionService");
 
 const projectRoot = path.resolve(__dirname, "..");
 const envVariables = loadEnvFile(path.join(projectRoot, ".env"));
@@ -144,6 +147,45 @@ async function resetSchema() {
     });
 }
 
+async function insert(sqlQuery) {
+    return runInsert(withOracleDB, sqlQuery);
+}
+
+async function fetchGroupEvents() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT group_name,
+                    event_title,
+                    TO_CHAR(event_date, 'YYYY-MM-DD') AS event_date,
+                    start_time,
+                    end_time,
+                    event_location
+               FROM group_events
+              ORDER BY group_name, event_title`
+        );
+
+        const columns = result.metaData.map(col => col.name);
+
+        return {
+            columns,
+            data: result.rows
+        };
+    }).catch(() => {
+        return {
+            columns: [],
+            data: []
+        };
+    });
+}
+
+async function updateGroupEvent(sqlQuery) {
+    return runGroupEventUpdate(withOracleDB, sqlQuery);
+}
+
+async function selectReports(sqlQuery) {
+    return runSelectReports(withOracleDB, sqlQuery);
+}
+
 async function seedData() {
     return await withOracleDB(async (connection) => {
         const sqlFile = fs.readFileSync(path.join(projectRoot, "database", "seed.sql"), "utf8");
@@ -216,6 +258,10 @@ module.exports = {
     testOracleConnection,
     fetchTableData,
     resetSchema,
+    insert,
+    fetchGroupEvents,
+    updateGroupEvent,
+    selectReports,
     seedData,
     withOracleDB,
     deleteVideo
