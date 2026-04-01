@@ -30,19 +30,18 @@
         <br>
         <hr><br>
 
-        <!-- Delete Query -->
         <h2>Delete (Videos)</h2>
-        <button id="deleteQuery">Run Query</button><br>
-        <div id="deleteResultMsg"></div>
-        <table id="deleteTable">
-            <thead>
-                <tr></tr>
-            </thead>
-            <tbody></tbody>
-        </table>
+        <p>Enter a Post ID to delete the corresponding video. The parent post is kept — only the video row is removed.
+        </p>
 
-        <br>
-        <hr><br>
+        <div>
+            <input id="deletePostIdInput" type="text" placeholder="Enter Post ID (e.g. 42)" />
+            <button id="deleteBtn" type="button">Delete</button>
+        </div>
+
+        <div class="sql-preview-label">Query preview:</div>
+        <pre id="deleteSqlPreview" class="sql-preview">DELETE FROM videos WHERE post_id = ...</pre>
+        <div id="deleteMsg"></div>
 
         <!-- Join (Profiles/Groups) -->
         <h2>Join (Profiles/Groups)</h2>
