@@ -1,222 +1,76 @@
-const fs = require("fs");
-const path = require("path");
-const oracledb = require("oracledb");
-const loadEnvFile = require("./utils/envUtil");
+const express = require("express");
+const appService = require("./appService");
 
-const projectRoot = path.resolve(__dirname, "..");
-const envVariables = loadEnvFile(path.join(projectRoot, ".env"));
+const apiRouter = express.Router();
 
-// Database configuration setup. Ensure your .env file has the required database credentials.
-const dbConfig = {
-    user: envVariables.ORACLE_USER,
-    password: envVariables.ORACLE_PASS,
-    connectString: `${envVariables.ORACLE_HOST}:${envVariables.ORACLE_PORT}/${envVariables.ORACLE_DBNAME}`,
-    poolMin: 1,
-    poolMax: 3,
-    poolIncrement: 1,
-    poolTimeout: 60
-};
+// --------------------------------------------------
+// API endpoints
+// Modify or extend these routes based on your project's needs.
+// --------------------------------------------------
 
-// initialize connection pool
-async function initializeConnectionPool() {
+// Test Oracle DB connection
+apiRouter.get("/check-db-connection", async (req, res) => {
+    const isConnect = await appService.testOracleConnection();
+    if (isConnect) {
+        res.send("connected");
+    } else {
+        res.send("unable to connect");
+    }
+});
+
+// Get table data - customize query in appService.js
+apiRouter.post("/table-data", async (req, res) => {
     try {
-        await oracledb.createPool(dbConfig);
-        console.log("Connection pool started");
-    } catch (err) {
-        console.error("Initialization error: " + err.message);
-    }
-}
 
-async function closePoolAndExit() {
-    console.log("\nTerminating");
+        // TODO - Add validation input here??
+        const result = await appService.fetchTableData(req.body.query);
+        res.json(result);
+    } catch (err) {
+        console.error("/table-data error:", err);
+        res.status(500).json({
+            success: false
+        });
+    }
+});
+
+// Reset schema - runs database/schema.sql
+apiRouter.post("/reset-schema", async (req, res) => {
+    // Call appService to run schema.sql
+    const resetResult = await appService.resetSchema();
+    if (resetResult) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false });
+    }
+});
+
+// Seed data - runs database/seed.sql
+apiRouter.post("/seed-data", async (req, res) => {
+    // Call appService to run seed.sql
+    const seedResult = await appService.seedData();
+    if (seedResult) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false });
+    }
+});
+
+apiRouter.post("/delete", async (req, res) => {
+    const { sqlQuery } = req.body;
+
     try {
-        await oracledb.getPool().close(10); // 10 seconds grace period for connections to finish
-        console.log("Pool closed");
-        process.exit(0);
+        const result = await appService.deleteVideo(sqlQuery);
+        if (result.success) {
+            res.json(result);
+        } else {
+            res.status(400).json(result);
+        }
     } catch (err) {
-        console.error(err.message);
-        process.exit(1);
+        res.status(500).json({
+            success: false,
+            message: "Unexpected server error while deleting video."
+        });
     }
-}
+});
 
-initializeConnectionPool();
-
-process
-    .once("SIGTERM", closePoolAndExit)
-    .once("SIGINT", closePoolAndExit);
-
-
-// ----------------------------------------------------------
-// Wrapper to manage OracleDB actions, simplifying connection handling.
-async function withOracleDB(action) {
-    let connection;
-    try {
-        connection = await oracledb.getConnection(); // Gets a connection from the default pool
-        return await action(connection);
-    } catch (err) {
-        console.error(err);
-        throw err;
-    } finally {
-        if (connection) {
-            try {
-                await connection.close();
-            } catch (err) {
-                console.error(err);
-            }
-        }
-    }
-}
-
-
-// ----------------------------------------------------------
-// Core functions for database operations
-// Modify these functions, especially the SQL queries, based on your project's requirements and design.
-async function testOracleConnection() {
-    return await withOracleDB(async (connection) => {
-        return true;
-    }).catch(() => {
-        return false;
-    });
-}
-
-async function fetchTableData(sqlQuery) {
-    return await withOracleDB(async (connection) => {
-        // Query the custom SQL query passed as an argument
-        const result = await connection.execute(sqlQuery);
-
-        // Extract column names from metadata
-        const columns = result.metaData.map(col => col.name);
-
-        return {
-            columns: columns,
-            data: result.rows
-        };
-    });
-}
-
-async function resetSchema() {
-    return await withOracleDB(async (connection) => {
-        const sqlFile = fs.readFileSync(path.join(projectRoot, "database", "schema.sql"), "utf8");
-
-        console.log("Starting schema reset...");
-
-        // Split by '/' to separate PL/SQL blocks from DDL
-        const parts = sqlFile.split("/");
-
-        // Execute the PL/SQL drop block first
-        if (parts[0].trim()) {
-            console.log("Dropping existing tables...");
-            await connection.execute(parts[0].trim());
-        }
-
-        // Process remaining DDL statements - join all parts after first
-        const remainingSQL = parts.slice(1).join("/");
-
-        if (remainingSQL.trim()) {
-            // Remove SQL comments and split by semicolon
-            const cleanedSQL = remainingSQL
-                .replace(/\/\*[\s\S]*?\*\//g, "") // Remove /* */ comments
-                .replace(/--.*$/gm, ""); // Remove -- comments
-
-            const statements = cleanedSQL
-                .split(";")
-                .map(stmt => stmt.trim())
-                .filter(stmt => stmt.length > 0);
-
-            console.log(`Executing ${statements.length} CREATE statements...`);
-
-            for (let i = 0; i < statements.length; i++) {
-                try {
-                    await connection.execute(statements[i], [], { autoCommit: true });
-                    console.log(`Statement ${i + 1} executed successfully`);
-                } catch (err) {
-                    console.error(`Error on statement ${i + 1}:`, err.message);
-                    throw err;
-                }
-            }
-        }
-
-        console.log("Schema reset completed successfully!");
-        return true;
-    }).catch((err) => {
-        console.error("Reset schema error:", err);
-        return false;
-    });
-}
-
-async function seedData() {
-    return await withOracleDB(async (connection) => {
-        const sqlFile = fs.readFileSync(path.join(projectRoot, "database", "seed.sql"), "utf8");
-
-        console.log("Starting seed data load...");
-
-        // Remove SQL comments before splitting into statements.
-        const cleanedSQL = sqlFile
-            .replace(/\/\*[\s\S]*?\*\//g, "")
-            .replace(/--.*$/gm, "");
-
-        // Split on semicolons that are outside single-quoted strings.
-        const statements = cleanedSQL
-            .split(/;(?=(?:[^']*'[^']*')*[^']*$)/g)
-            .map((stmt) => stmt.trim())
-            .filter((stmt) => stmt.length > 0 && !/^commit$/i.test(stmt));
-
-        console.log(`Executing ${statements.length} seed statements...`);
-
-        for (let i = 0; i < statements.length; i++) {
-            try {
-                await connection.execute(statements[i], [], { autoCommit: true });
-            } catch (err) {
-                console.error(`Seed error on statement ${i + 1}:`, err.message);
-                throw err;
-            }
-        }
-
-        console.log("Seed data load completed successfully!");
-        return true;
-    }).catch((err) => {
-        console.error("Seed data error:", err);
-        return false;
-    });
-}
-
-async function deleteVideo(sqlQuery) {
-    if (typeof sqlQuery !== "string" || sqlQuery.trim().length === 0) {
-        return { success: false, message: "Provide a non-empty DELETE query." };
-    }
-
-    const match = sqlQuery.trim().match(/^DELETE FROM videos WHERE post_id = (\d+);?$/i);
-    if (!match) {
-        return { success: false, message: "Invalid DELETE query format." };
-    }
-
-    const postId = parseInt(match[1], 10);
-    if (!Number.isInteger(postId) || postId <= 0) {
-        return { success: false, message: "Post ID must be a positive integer." };
-    }
-
-    return await withOracleDB(async (connection) => {
-        const result = await connection.execute(
-            "DELETE FROM videos WHERE post_id = :postId",
-            { postId },
-            { autoCommit: true }
-        );
-
-        if (result.rowsAffected === 0) {
-            return { success: false, message: `No video found with Post ID ${postId}.` };
-        }
-
-        return { success: true, message: `Video with Post ID ${postId} deleted successfully.` };
-    }).catch(() => {
-        return { success: false, message: "Unable to reach the database for delete." };
-    });
-}
-
-module.exports = {
-    testOracleConnection,
-    fetchTableData,
-    resetSchema,
-    seedData,
-    withOracleDB,
-    deleteVideo
-};
+module.exports = { apiRouter };
