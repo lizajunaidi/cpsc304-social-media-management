@@ -82,10 +82,10 @@ async function testOracleConnection() {
     });
 }
 
-async function fetchTableData() {
+async function fetchTableData(sqlQuery) {
     return await withOracleDB(async (connection) => {
-        // Query the PROFILES table - change to any table you want to display
-        const result = await connection.execute("SELECT * FROM PROFILES");
+        // Query the custom SQL query passed as an argument
+        const result = await connection.execute(sqlQuery);
 
         // Extract column names from metadata
         const columns = result.metaData.map(col => col.name);
@@ -93,11 +93,6 @@ async function fetchTableData() {
         return {
             columns: columns,
             data: result.rows
-        };
-    }).catch(() => {
-        return {
-            columns: [],
-            data: []
         };
     });
 }
@@ -191,6 +186,74 @@ async function selectReports(sqlQuery) {
     return runSelectReports(withOracleDB, sqlQuery);
 }
 
+async function seedData() {
+    return await withOracleDB(async (connection) => {
+        const sqlFile = fs.readFileSync(path.join(projectRoot, "database", "seed.sql"), "utf8");
+
+        console.log("Starting seed data load...");
+
+        // Remove SQL comments before splitting into statements.
+        const cleanedSQL = sqlFile
+            .replace(/\/\*[\s\S]*?\*\//g, "")
+            .replace(/--.*$/gm, "");
+
+        // Split on semicolons that are outside single-quoted strings.
+        const statements = cleanedSQL
+            .split(/;(?=(?:[^']*'[^']*')*[^']*$)/g)
+            .map((stmt) => stmt.trim())
+            .filter((stmt) => stmt.length > 0 && !/^commit$/i.test(stmt));
+
+        console.log(`Executing ${statements.length} seed statements...`);
+
+        for (let i = 0; i < statements.length; i++) {
+            try {
+                await connection.execute(statements[i], [], { autoCommit: true });
+            } catch (err) {
+                console.error(`Seed error on statement ${i + 1}:`, err.message);
+                throw err;
+            }
+        }
+
+        console.log("Seed data load completed successfully!");
+        return true;
+    }).catch((err) => {
+        console.error("Seed data error:", err);
+        return false;
+    });
+}
+
+async function deleteVideo(sqlQuery) {
+    if (typeof sqlQuery !== "string" || sqlQuery.trim().length === 0) {
+        return { success: false, message: "Provide a non-empty DELETE query." };
+    }
+
+    const match = sqlQuery.trim().match(/^DELETE FROM videos WHERE post_id = (\d+);?$/i);
+    if (!match) {
+        return { success: false, message: "Invalid DELETE query format." };
+    }
+
+    const postId = parseInt(match[1], 10);
+    if (!Number.isInteger(postId) || postId <= 0) {
+        return { success: false, message: "Post ID must be a positive integer." };
+    }
+
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            "DELETE FROM videos WHERE post_id = :postId",
+            { postId },
+            { autoCommit: true }
+        );
+
+        if (result.rowsAffected === 0) {
+            return { success: false, message: `No video found with Post ID ${postId}.` };
+        }
+
+        return { success: true, message: `Video with Post ID ${postId} deleted successfully.` };
+    }).catch(() => {
+        return { success: false, message: "Unable to reach the database for delete." };
+    });
+}
+
 module.exports = {
     testOracleConnection,
     fetchTableData,
@@ -199,5 +262,7 @@ module.exports = {
     fetchGroupEvents,
     updateGroupEvent,
     selectReports,
-    withOracleDB
+    seedData,
+    withOracleDB,
+    deleteVideo
 };

@@ -21,13 +21,17 @@ async function checkDbConnection() {
 }
 
 // Fetch and display table data
-async function fetchAndDisplayData() {
+async function fetchTableData(query = "SELECT * FROM PROFILES") {
     const tableElement = document.getElementById('dataTable');
     const tableHeader = document.getElementById('tableHeader');
     const tableBody = tableElement.querySelector('tbody');
 
     const response = await fetch('/api/table-data', {
-        method: 'GET'
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ query })
     });
 
     const responseData = await response.json();
@@ -76,9 +80,33 @@ async function resetSchema() {
     const messageElement = document.getElementById('resetResultMsg');
     if (responseData.success) {
         messageElement.textContent = "Schema reset successfully!";
+        messageElement.classList.remove('message-error');
+        messageElement.classList.add('message-success');
         fetchTableData();
     } else {
         messageElement.textContent = "Error resetting schema!";
+        messageElement.classList.remove('message-success');
+        messageElement.classList.add('message-error');
+    }
+}
+
+// Seed database with initial data
+async function seedData() {
+    const response = await fetch("/api/seed-data", {
+        method: 'POST'
+    });
+    const responseData = await response.json();
+
+    const messageElement = document.getElementById('seedResultMsg');
+    if (responseData.success) {
+        messageElement.textContent = "Data seeded successfully!";
+        messageElement.classList.remove('message-error');
+        messageElement.classList.add('message-success');
+        fetchTableData();
+    } else {
+        messageElement.textContent = "Error seeding data!";
+        messageElement.classList.remove('message-success');
+        messageElement.classList.add('message-error');
     }
 }
 
@@ -87,6 +115,7 @@ window.onload = function () {
     checkDbConnection();
     fetchTableData();
     document.getElementById("resetSchema").addEventListener("click", resetSchema);
+    document.getElementById("seedData").addEventListener("click", seedData);
     initInsertFeature(fetchTableData);
     initGroupEventUpdateFeature(fetchTableData);
     initReportSelectionFeature();
@@ -95,4 +124,4 @@ window.onload = function () {
 // Refresh displayed table data
 function fetchTableData() {
     fetchAndDisplayData();
-}
+};

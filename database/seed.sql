@@ -1,3 +1,4 @@
+/* ---------- BASE TABLES ---------- */
 insert into profiles values ( 'Linda',
                               'Canada',
                               'she/her',
@@ -45,9 +46,10 @@ insert into category values ( 'Plants',
 
 insert into category values ( 'Science',
                               'Microscope',
-                              'Green',
+                              'Blue',
                               10 );
 
+/* ---------- GROUPS (DECOMPOSED) ---------- */
 insert into groups_r2 values ( 30,
                                'trending' );
 
@@ -98,6 +100,7 @@ insert into groups_r1 values ( 'photographers',
                                'Emily',
                                'Plants' );
 
+/* ---------- POSTS ---------- */
 insert into posts values ( 1,
                            'yes',
                            'dance',
@@ -128,6 +131,7 @@ insert into posts values ( 5,
                            'Toronto',
                            'Emily' );
 
+/* ---------- REPORTS (DECOMPOSED) ---------- */
 insert into report_r2 values ( date '2011-11-11',
                                'pending',
                                'urgent' );
@@ -156,7 +160,7 @@ insert into report_r1 values ( 1,
 
 insert into report_r1 values ( 2,
                                'resolved',
-                               'Inappropiate Content',
+                               'Inappropriate Content',
                                date '2012-12-12',
                                'Liza' );
 
@@ -178,6 +182,7 @@ insert into report_r1 values ( 5,
                                date '2003-03-03',
                                'Pilar' );
 
+/* ---------- SONGS (DECOMPOSED) ---------- */
 insert into songs_r2 values ( 'happy',
                               'pop' );
 
@@ -218,6 +223,7 @@ insert into songs_r1 values ( 'Avicii',
                               'energetic',
                               126 );
 
+/* ---------- VIDEOS ---------- */
 insert into videos values ( 1,
                             24,
                             1,
@@ -253,6 +259,7 @@ insert into videos values ( 5,
                             'Avicii',
                             'Levels' );
 
+/* ---------- PHOTOS (DECOMPOSED) ---------- */
 insert into photos_r2 values ( 'jpeg',
                                'small',
                                60 );
@@ -291,8 +298,52 @@ insert into photos_r1 values ( 4,
 
 insert into photos_r1 values ( 5,
                                'jpeg',
-                               'big' );
+                               'large' );
 
+/* ---------- FILTERS ---------- */
+insert into filters values ( 'Vintage Glow',
+                             15,
+                             20,
+                             25,
+                             1 );
+
+insert into filters values ( 'Sunset Pop',
+                             45,
+                             60,
+                             70,
+                             1 );
+
+insert into filters values ( 'Cool Fade',
+                             25,
+                             35,
+                             40,
+                             2 );
+
+insert into filters values ( 'Forest Boost',
+                             55,
+                             20,
+                             65,
+                             3 );
+
+insert into filters values ( 'Night Film',
+                             70,
+                             10,
+                             30,
+                             3 );
+
+insert into filters values ( 'Soft Bloom',
+                             20,
+                             50,
+                             45,
+                             4 );
+
+insert into filters values ( 'City Contrast',
+                             80,
+                             15,
+                             35,
+                             5 );
+
+/* ---------- GROUP EVENTS ---------- */
 insert into group_events values ( 'group',
                                   'discussion',
                                   date '2005-02-02',
@@ -328,6 +379,7 @@ insert into group_events values ( 'photographers',
                                   10,
                                   'Theatre' );
 
+/* ---------- FOLLOWS ---------- */
 insert into follows values ( 'Liza',
                              'Pilar' );
 

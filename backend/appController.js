@@ -19,13 +19,23 @@ apiRouter.get("/check-db-connection", async (req, res) => {
 });
 
 // Get table data - customize query in appService.js
-apiRouter.get("/table-data", async (req, res) => {
-    const result = await appService.fetchTableData();
-    res.json(result);
+apiRouter.post("/table-data", async (req, res) => {
+    try {
+
+        // TODO - Add validation input here??
+        const result = await appService.fetchTableData(req.body.query);
+        res.json(result);
+    } catch (err) {
+        console.error("/table-data error:", err);
+        res.status(500).json({
+            success: false
+        });
+    }
 });
 
 // Reset schema - runs database/schema.sql
 apiRouter.post("/reset-schema", async (req, res) => {
+    // Call appService to run schema.sql
     const resetResult = await appService.resetSchema();
     if (resetResult) {
         res.json({ success: true });
@@ -84,7 +94,7 @@ apiRouter.post("/select-reports", async (req, res) => {
 
     try {
         const result = await appService.selectReports(sqlQuery);
-        if (result.success) {
+              if (result.success) {
             res.json(result);
         } else {
             res.status(400).json(result);
@@ -93,6 +103,35 @@ apiRouter.post("/select-reports", async (req, res) => {
         res.status(500).json({
             success: false,
             message: "Unexpected server error while selecting reports."
+        });
+    }
+});
+
+// Seed data - runs database/seed.sql
+apiRouter.post("/seed-data", async (req, res) => {
+    // Call appService to run seed.sql
+    const seedResult = await appService.seedData();
+    if (seedResult) {
+        res.json({ success: true });
+    } else {
+        res.status(500).json({ success: false });
+    }
+});
+
+apiRouter.post("/delete", async (req, res) => {
+    const { sqlQuery } = req.body;
+
+    try {
+        const result = await appService.deleteVideo(sqlQuery);
+        if (result.success) {
+            res.json(result);
+        } else {
+            res.status(400).json(result);
+        }
+    } catch (err) {
+        res.status(500).json({
+            success: false,
+            message: "Unexpected server error while delete videos."
         });
     }
 });

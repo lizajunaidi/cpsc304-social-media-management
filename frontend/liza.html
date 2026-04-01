@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liza's Queries</title>
+    <link rel="stylesheet" href="./styles/styles.css">
+</head>
+
+<body>
+    <main>
+        <h1>Liza's Queries</h1>
+        <p><a href="./index.html">Back to Index</a></p>
+
+        <br>
+        <hr><br>
+        <h2>Projection (Photos)</h2>
+        <p>Select the photo attributes you want to project on. You must select a column for the first dropdown.</p>
+        <div>
+            <label>1: </label>
+            <select id="proj-slot-1">
+                <option value="none">-- select column --</option>
+                <option value="post_id">post_id</option>
+                <option value="format_type">format_type</option>
+                <option value="dimensions">dimensions</option>
+            </select>
+        </div>
+        <div>
+            <label>2: </label>
+            <select id="proj-slot-2">
+                <option value="none">Not Used</option>
+                <option value="post_id">post_id</option>
+                <option value="format_type">format_type</option>
+                <option value="dimensions">dimensions</option>
+            </select>
+        </div>
+        <div>
+            <label>3: </label>
+            <select id="proj-slot-3">
+                <option value="none">Not Used</option>
+                <option value="post_id">post_id</option>
+                <option value="format_type">format_type</option>
+                <option value="dimensions">dimensions</option>
+            </select>
+        </div>
+        
+        <div class="sql-preview-label">Query preview:</div>
+        <pre id="projectionSqlPreview" class="sql-preview">SELECT ... FROM photos_r1</pre>
+        
+        <button id="projectionQuery" type="button">Run Query</button>
+        <div id="projectionResultMsg"></div>
+        <table id="projectionTable">
+            <thead><tr></tr></thead>
+            <tbody></tbody>
+        </table>
+
+        <br>
+        <hr><br>
+
+        <h2>Delete (Videos)</h2>
+        <p>Enter a Post ID to delete the corresponding video.
+        </p>
+
+        <div>
+            <input id="deletePostIdInput" type="text" placeholder="Enter Post ID (e.g. 42)" />
+            <button id="deleteBtn" type="button">Delete</button>
+        </div>
+
+        <div class="sql-preview-label">Query preview:</div>
+        <pre id="deleteSqlPreview" class="sql-preview">DELETE FROM videos WHERE post_id = ...</pre>
+        <div id="deleteMsg"></div>
+
+        <!-- Join (Groups/Category) -->
+        <h2>Join (Groups/Category)</h2>
+        <p>Enter a category name to find all groups in that category.</p>
+        
+        <div>
+            <input id="joinUsernameInput" type="text" placeholder="Enter category name (e.g. Sports)" />
+            <button id="joinBtn" type="button">Run Query</button>
+        </div>
+        
+        <div class="sql-preview-label">Query preview:</div>
+        <pre id="joinSqlPreview" class="sql-preview">SELECT g.name, g.privacy_setting, g.creation_date, g.member_count, c.name AS category, c.colour, c.icon FROM groups_r1 g JOIN category c ON g.category_name = c.name WHERE c.name = ...</pre>
+        <div id="joinResultMsg"></div>
+        <table id="joinTable">
+            <thead><tr></tr></thead>
+            <tbody></tbody>
+        </table>
+    </main>
+    <script src="./delete.js"></script>
+    <script src="./join.js"></script>
+    <script src="./projection.js"></script>
+    <script>
+        window.onload = function () {
+            initDeleteFeature();
+            initJoinFeature();
+            initProjectionFeature()
+        };
+    </script>
+</body>
+
+</html>
