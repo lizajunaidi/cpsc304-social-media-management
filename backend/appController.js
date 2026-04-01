@@ -78,4 +78,23 @@ apiRouter.post("/update-group-event", async (req, res) => {
     }
 });
 
+// Select REPORT_R1 tuples with dynamic AND/OR conditions
+apiRouter.post("/select-reports", async (req, res) => {
+    const { sqlQuery } = req.body;
+
+    try {
+        const result = await appService.selectReports(sqlQuery);
+        if (result.success) {
+            res.json(result);
+        } else {
+            res.status(400).json(result);
+        }
+    } catch (err) {
+        res.status(500).json({
+            success: false,
+            message: "Unexpected server error while selecting reports."
+        });
+    }
+});
+
 module.exports = { apiRouter };

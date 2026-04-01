@@ -99,6 +99,52 @@
     <br>
     <hr><br>
 
+    <!-- Selection on Reports -->
+    <h2>Selection (Reports)</h2>
+    <p>Add any number of conditions and chain them with AND/OR to search REPORT_R1 tuples.</p>
+
+    <div class="insert-builder-row">
+        <select id="reportColumnSelect" aria-label="Reports selection column selector">
+            <option value="report_id">report_id</option>
+            <option value="status">status</option>
+            <option value="topic">topic</option>
+            <option value="incident_date">incident_date</option>
+            <option value="profile_username">profile_username</option>
+        </select>
+
+        <select id="reportOperatorSelect" aria-label="Reports selection operator selector"></select>
+
+        <input id="reportValueInput" type="text" placeholder="Enter value for selected condition" />
+
+        <select id="reportConnectorSelect" aria-label="Reports selection connector selector">
+            <option value="AND">AND</option>
+            <option value="OR">OR</option>
+        </select>
+
+        <button id="addReportClauseBtn" type="button">Add condition</button>
+    </div>
+
+    <div id="reportClauseList" class="post-field-list"></div>
+
+    <div class="insert-actions">
+        <button id="runReportSelectionBtn" type="button">Search Reports</button>
+        <button id="clearReportClausesBtn" type="button">Clear conditions</button>
+    </div>
+
+    <div class="sql-preview-label">Query preview:</div>
+    <pre id="reportSelectionSqlPreview" class="sql-preview">SELECT * FROM report_r1;</pre>
+    <div id="reportSelectionMsg"></div>
+
+    <table id="reportSelectionTable" border="1">
+        <thead>
+            <tr id="reportSelectionHeader"></tr>
+        </thead>
+        <tbody id="reportSelectionBody"></tbody>
+    </table>
+
+    <br>
+    <hr><br>
+
     <!-- View Table Data -->
     <h2>View Table Data</h2>
     <p>Table columns are generated dynamically from the query.</p>
@@ -114,6 +160,7 @@
 
     <script src="./insert.js"></script>
     <script src="./update.js"></script>
+    <script src="./selection.js"></script>
     <script src="./script.js"></script>
 </body>
 

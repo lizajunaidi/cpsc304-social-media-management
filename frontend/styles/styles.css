@@ -164,6 +164,12 @@ button:hover {
     font-weight: bold;
 }
 
+#reportSelectionMsg {
+    margin-top: 8px;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
 .error-msg {
     color: #b00020;
 }

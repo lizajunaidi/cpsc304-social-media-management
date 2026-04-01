@@ -4,6 +4,7 @@ const oracledb = require("oracledb");
 const loadEnvFile = require("./utils/envUtil");
 const { insert: runInsert } = require("./insertService");
 const { updateGroupEvent: runGroupEventUpdate } = require("./updateService");
+const { selectReports: runSelectReports } = require("./selectionService");
 
 const projectRoot = path.resolve(__dirname, "..");
 const envVariables = loadEnvFile(path.join(projectRoot, ".env"));
@@ -186,6 +187,10 @@ async function updateGroupEvent(sqlQuery) {
     return runGroupEventUpdate(withOracleDB, sqlQuery);
 }
 
+async function selectReports(sqlQuery) {
+    return runSelectReports(withOracleDB, sqlQuery);
+}
+
 module.exports = {
     testOracleConnection,
     fetchTableData,
@@ -193,5 +198,6 @@ module.exports = {
     insert,
     fetchGroupEvents,
     updateGroupEvent,
+    selectReports,
     withOracleDB
 };
