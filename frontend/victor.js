@@ -81,7 +81,30 @@ const QUERY_BY_TABLE_ID = {
     divisionTable: divisionQuery,
 };
 
+const MESSAGE_ID_BY_TABLE_ID = {
+    groupByTable: 'groupByResultMsg',
+    havingTable: 'havingResultMsg',
+    nestedGroupByTable: 'nestedGroupByResultMsg',
+    divisionTable: 'divisionResultMsg',
+};
+
 // --------------------------------------------------
+
+function showFeedback(messageId, text, type) {
+    const messageElement = document.getElementById(messageId);
+    if (!messageElement) {
+        return;
+    }
+
+    messageElement.textContent = text;
+    messageElement.classList.remove('message-success', 'message-error');
+
+    if (type === 'success') {
+        messageElement.classList.add('message-success');
+    } else {
+        messageElement.classList.add('message-error');
+    }
+}
 
 // Helper function to parse query results
 async function parseResults(tableId, response) {
@@ -131,30 +154,42 @@ async function sendQuery(query) {
         },
         body: JSON.stringify({ query })
     });
+    const responseData = await response.json();
 
     if (!response.ok) {
         console.error("Error fetching table data:", response.status);
-        return null;
+        return { ok: false, status: response.status, data: null };
     }
 
-    const responseData = await response.json();
-    return responseData;
+    // Turning it into json and returning it to be parsed by parseResults.
+    return { ok: true, status: response.status, data: responseData };
 }
 
 // Entry point
 async function runQuery(tableId) {
     try {
         const query = QUERY_BY_TABLE_ID[tableId];
+        const messageId = MESSAGE_ID_BY_TABLE_ID[tableId];
         if (!query) {
             console.error(`Invalid tableId: ${tableId}`);
+            showFeedback(messageId, 'Invalid query target.', 'error');
             return;
         }
 
-        const responseData = await sendQuery(query);
-        parseResults(tableId, responseData);
+        const result = await sendQuery(query);
+        if (!result.ok) {
+            showFeedback(messageId, `Error running query. [${result.status}]`, 'error');
+            return;
+        }
+
+        parseResults(tableId, result.data);
+        showFeedback(messageId, `Query executed successfully. [${result.status}]`, 'success');
         console.log(`Query for ${tableId} executed successfully.`);
+
     } catch (err) {
         console.error("Error running query:", err);
+        const messageId = MESSAGE_ID_BY_TABLE_ID[tableId];
+        showFeedback(messageId, 'Unexpected error running query.', 'error');
     }
 }
 

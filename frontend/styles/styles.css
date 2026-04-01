@@ -91,10 +91,14 @@ button:hover {
 }
 
 .message-success {
+    margin-top: 10px;
+    font-weight: bold;
     color: #1b7f3a;
 }
 
 .message-error {
+    margin-top: 10px;
+    font-weight: bold;
     color: #b42318;
 }
 
