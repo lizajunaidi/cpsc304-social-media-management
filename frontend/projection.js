@@ -1,17 +1,26 @@
 function createProjectionFeature() {
 
     const allColumns = ['post_id', 'format_type', 'dimensions'];
-    let selectedColumns = [];
 
     function buildProjectionQuery() {
-        if (selectedColumns.length === 0) return '';
-        return `SELECT ${selectedColumns.join(', ')} FROM photos_r1`;
+        const selected = getSelectedColumns();
+        if (selected.length === 0) return '';
+        return `SELECT ${selected.join(', ')} FROM photos_r1`;
+    }
+
+    function getSelectedColumns() {
+        const cols = [];
+        [1, 2, 3].forEach(i => {
+            const val = document.getElementById(`proj-slot-${i}`).value;
+            if (val !== 'none') cols.push(val);
+        });
+        return cols;
     }
 
     function renderProjectionSqlPreview() {
         const previewElem = document.getElementById('projectionSqlPreview');
         const query = buildProjectionQuery();
-        previewElem.textContent = query || 'SELECT ... FROM profiles';
+        previewElem.textContent = query || 'SELECT ... FROM photos_r1';
     }
 
     function clearProjectionMessage() {
@@ -25,81 +34,53 @@ function createProjectionFeature() {
         document.querySelector('#projectionTable tbody').innerHTML = '';
     }
 
-    function renderSelectedColumns() {
-        const listElem = document.getElementById('projectionSelectedList');
-        listElem.innerHTML = '';
-
-        selectedColumns.forEach((col, index) => {
-            const row = document.createElement('div');
-            row.className = 'post-field-row';
-
-            const text = document.createElement('span');
-            text.textContent = col;
-
-            const upBtn = document.createElement('button');
-            upBtn.type = 'button';
-            upBtn.textContent = '↑';
-            upBtn.disabled = index === 0;
-            upBtn.addEventListener('click', () => {
-                [selectedColumns[index - 1], selectedColumns[index]] = [selectedColumns[index], selectedColumns[index - 1]];
-                renderSelectedColumns();
-                renderProjectionSqlPreview();
-                clearProjectionMessage();
-            });
-
-            const downBtn = document.createElement('button');
-            downBtn.type = 'button';
-            downBtn.textContent = '↓';
-            downBtn.disabled = index === selectedColumns.length - 1;
-            downBtn.addEventListener('click', () => {
-                [selectedColumns[index + 1], selectedColumns[index]] = [selectedColumns[index], selectedColumns[index + 1]];
-                renderSelectedColumns();
-                renderProjectionSqlPreview();
-                clearProjectionMessage();
-            });
-
-            const removeBtn = document.createElement('button');
-            removeBtn.type = 'button';
-            removeBtn.textContent = 'remove';
-            removeBtn.addEventListener('click', () => {
-                selectedColumns.splice(index, 1);
-                renderSelectedColumns();
-                renderProjectionSqlPreview();
-                clearProjectionMessage();
-                updateCheckboxes();
-            });
-
-            row.appendChild(text);
-            row.appendChild(upBtn);
-            row.appendChild(downBtn);
-            row.appendChild(removeBtn);
-            listElem.appendChild(row);
+    function updateSlotOptions() {
+        const selected = [];
+        [1, 2, 3].forEach(i => {
+            const val = document.getElementById(`proj-slot-${i}`).value;
+            if (val !== 'none') selected.push({ slot: i, val });
         });
+
+
+        [1, 2, 3].forEach(i => {
+            const select = document.getElementById(`proj-slot-${i}`);
+            const currentVal = select.value;
+            Array.from(select.options).forEach(opt => {
+                if (opt.value === 'none') return;
+                const usedElsewhere = selected.some(s => s.slot !== i && s.val === opt.value);
+                opt.disabled = usedElsewhere;
+            });
+        });
+
+        const slot1 = document.getElementById('proj-slot-1').value;
+        const slot2 = document.getElementById('proj-slot-2');
+        const slot3 = document.getElementById('proj-slot-3');
+
+        if (slot1 === 'none') {
+            slot2.value = 'none';
+            slot2.disabled = true;
+        } else {
+            slot2.disabled = false;
+        }
+
+        if (slot2.value === 'none') {
+            slot3.value = 'none';
+            slot3.disabled = true;
+        } else {
+            slot3.disabled = false;
+        }
 
         renderProjectionSqlPreview();
-    }
-
-    function updateCheckboxes() {
-        allColumns.forEach(col => {
-            const checkbox = document.getElementById(`proj-col-${col}`);
-            if (checkbox) checkbox.disabled = selectedColumns.includes(col);
-        });
-    }
-
-    function addColumn(col) {
-        if (selectedColumns.includes(col)) return;
-        selectedColumns.push(col);
-        renderSelectedColumns();
-        updateCheckboxes();
-        clearProjectionMessage();
     }
 
     async function runProjection() {
         const messageElem = document.getElementById('projectionResultMsg');
         messageElem.className = '';
 
-        if (selectedColumns.length === 0) {
-            messageElem.textContent = 'Please select at least one column.';
+        const selected = getSelectedColumns();
+
+        if (selected.length === 0) {
+            messageElem.textContent = 'Please select at least one column for position 1.';
             messageElem.className = 'error-msg';
             return;
         }
@@ -154,13 +135,15 @@ function createProjectionFeature() {
 
     return {
         init() {
-            allColumns.forEach(col => {
-                const btn = document.getElementById(`proj-col-${col}`);
-                if (btn) btn.addEventListener('click', () => addColumn(col));
+            [1, 2, 3].forEach(i => {
+                document.getElementById(`proj-slot-${i}`).addEventListener('change', () => {
+                    updateSlotOptions();
+                    clearProjectionMessage();
+                    clearProjectionTable();
+                });
             });
             document.getElementById('projectionQuery').addEventListener('click', runProjection);
-            renderSelectedColumns();
-            updateCheckboxes();
+            updateSlotOptions();
         }
     };
 }

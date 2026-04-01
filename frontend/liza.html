@@ -15,29 +15,47 @@
 
         <br>
         <hr><br>
+        <h2>Projection (Photos)</h2>
+        <p>Select up to 3 columns in your preferred order. You must select a column for the first dropdown.</p>
+        
+        <div>
+            <label>1: </label>
+            <select id="proj-slot-1">
+                <option value="none">-- select column --</option>
+                <option value="post_id">post_id</option>
+                <option value="format_type">format_type</option>
+                <option value="dimensions">dimensions</option>
+            </select>
+        </div>
+        <div>
+            <label>2: </label>
+            <select id="proj-slot-2">
+                <option value="none">Not Used</option>
+                <option value="post_id">post_id</option>
+                <option value="format_type">format_type</option>
+                <option value="dimensions">dimensions</option>
+            </select>
+        </div>
+        <div>
+            <label>3: </label>
+            <select id="proj-slot-3">
+                <option value="none">Not Used</option>
+                <option value="post_id">post_id</option>
+                <option value="format_type">format_type</option>
+                <option value="dimensions">dimensions</option>
+            </select>
+        </div>
+        
+        <div class="sql-preview-label">Query preview:</div>
+        <pre id="projectionSqlPreview" class="sql-preview">SELECT ... FROM photos_r1</pre>
+        
+        <button id="projectionQuery" type="button">Run Query</button>
+        <div id="projectionResultMsg"></div>
+        <table id="projectionTable">
+            <thead><tr></tr></thead>
+            <tbody></tbody>
+        </table>
 
-       <!-- Projection Query -->
-       <h2>Projection (Photos)</h2>
-       <p>Select in the order you want them to appear.</p>
-       
-       <div>
-           <strong>Available columns:</strong><br>
-           <button type="button" id="proj-col-post_id">+ post_id</button>
-           <button type="button" id="proj-col-format_type">+ format_type</button>
-           <button type="button" id="proj-col-dimensions">+ dimensions</button>
-       </div>
-
-<div id="projectionSelectedList" class="post-field-list"></div>
-
-<div class="sql-preview-label">Query preview:</div>
-<pre id="projectionSqlPreview" class="sql-preview">SELECT ... FROM profiles</pre>
-
-<button id="projectionQuery" type="button">Run Query</button>
-<div id="projectionResultMsg"></div>
-<table id="projectionTable">
-    <thead><tr></tr></thead>
-    <tbody></tbody>
-</table>
         <br>
         <hr><br>
 
