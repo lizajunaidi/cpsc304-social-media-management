@@ -59,7 +59,7 @@ apiRouter.post("/delete", async (req, res) => {
     const { sqlQuery } = req.body;
 
     try {
-        const result = await appService.deleteVideo(sqlQuery);
+        const result = await deleteService.deleteVideo(sqlQuery);
         if (result.success) {
             res.json(result);
         } else {

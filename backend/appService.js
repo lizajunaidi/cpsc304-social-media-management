@@ -217,6 +217,5 @@ module.exports = {
     fetchTableData,
     resetSchema,
     seedData,
-    withOracleDB,
-    deleteVideo
+    withOracleDB
 };
