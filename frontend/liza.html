@@ -16,17 +16,28 @@
         <br>
         <hr><br>
 
-        <!-- Projection Query -->
-        <h2>Projection (Photos)</h2>
-        <button id="projectionQuery">Run Query</button><br>
-        <div id="projectionResultMsg"></div>
-        <table id="projectionTable">
-            <thead>
-                <tr></tr>
-            </thead>
-            <tbody></tbody>
-        </table>
+       <!-- Projection Query -->
+       <h2>Projection (Photos)</h2>
+       <p>Select in the order you want them to appear.</p>
+       
+       <div>
+           <strong>Available columns:</strong><br>
+           <button type="button" id="proj-col-post_id">+ post_id</button>
+           <button type="button" id="proj-col-format_type">+ format_type</button>
+           <button type="button" id="proj-col-dimensions">+ dimensions</button>
+       </div>
 
+<div id="projectionSelectedList" class="post-field-list"></div>
+
+<div class="sql-preview-label">Query preview:</div>
+<pre id="projectionSqlPreview" class="sql-preview">SELECT ... FROM profiles</pre>
+
+<button id="projectionQuery" type="button">Run Query</button>
+<div id="projectionResultMsg"></div>
+<table id="projectionTable">
+    <thead><tr></tr></thead>
+    <tbody></tbody>
+</table>
         <br>
         <hr><br>
 
@@ -62,10 +73,12 @@
     </main>
     <script src="./delete.js"></script>
     <script src="./join.js"></script>
+    <script src="./projection.js"></script>
     <script>
         window.onload = function () {
             initDeleteFeature();
             initJoinFeature();
+            initProjectionFeature()
         };
     </script>
 </body>
