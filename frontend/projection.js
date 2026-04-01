@@ -129,7 +129,7 @@ function createProjectionFeature() {
             tbody.appendChild(tr);
         });
 
-        messageElem.textContent = `Query executed successfully. [200]`;
+        messageElem.textContent = `Query executed successfully.`;
         messageElem.className = 'success-msg';
     }
 
