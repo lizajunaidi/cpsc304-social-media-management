@@ -1,6 +1,49 @@
 function createInsertFeature(refreshTableCallback) {
     const postInsertFields = [];
 
+    async function fetchPostsRelationTable() {
+        const headerElem = document.getElementById('postInsertHeader');
+        const bodyElem = document.getElementById('postInsertBody');
+
+        if (!headerElem || !bodyElem) {
+            return;
+        }
+
+        const response = await fetch('/api/posts-data', {
+            method: 'GET'
+        });
+
+        const responseData = await response.json();
+        const columns = responseData.columns || [];
+        const rows = responseData.data || [];
+
+        headerElem.innerHTML = '';
+        bodyElem.innerHTML = '';
+
+        if (columns.length === 0) {
+            const th = document.createElement('th');
+            th.textContent = 'No POSTS data available';
+            headerElem.appendChild(th);
+            return;
+        }
+
+        columns.forEach((column) => {
+            const th = document.createElement('th');
+            th.textContent = column;
+            headerElem.appendChild(th);
+        });
+
+        rows.forEach((row) => {
+            const tr = document.createElement('tr');
+            row.forEach((field) => {
+                const td = document.createElement('td');
+                td.textContent = field;
+                tr.appendChild(td);
+            });
+            bodyElem.appendChild(tr);
+        });
+    }
+
     function renderPostFields() {
         const fieldListElem = document.getElementById('postFieldList');
         fieldListElem.innerHTML = '';
@@ -141,6 +184,7 @@ function createInsertFeature(refreshTableCallback) {
             messageElem.textContent = responseData.message;
             messageElem.className = 'success-msg';
             refreshTableCallback();
+            await fetchPostsRelationTable();
             return;
         }
 
@@ -155,6 +199,7 @@ function createInsertFeature(refreshTableCallback) {
             document.getElementById('clearPostFieldsBtn').addEventListener('click', clearPostFields);
             renderPostFields();
             renderPostSqlPreview();
+            fetchPostsRelationTable();
         }
     };
 }

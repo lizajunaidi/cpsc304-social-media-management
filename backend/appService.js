@@ -151,6 +151,28 @@ async function insert(sqlQuery) {
     return runInsert(withOracleDB, sqlQuery);
 }
 
+async function fetchPostsData() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT id, caption, hashtag, location, profile_username
+               FROM posts
+              ORDER BY id`
+        );
+
+        const columns = result.metaData.map(col => col.name);
+
+        return {
+            columns,
+            data: result.rows
+        };
+    }).catch(() => {
+        return {
+            columns: [],
+            data: []
+        };
+    });
+}
+
 async function fetchGroupEvents() {
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
@@ -259,6 +281,7 @@ module.exports = {
     fetchTableData,
     resetSchema,
     insert,
+    fetchPostsData,
     fetchGroupEvents,
     updateGroupEvent,
     selectReports,

@@ -63,6 +63,12 @@ apiRouter.post("/insert", async (req, res) => {
     }
 });
 
+// Fetch POSTS relation data for insert section preview
+apiRouter.get("/posts-data", async (req, res) => {
+    const result = await appService.fetchPostsData();
+    res.json(result);
+});
+
 // Show existing GROUP_EVENTS tuples for update selection
 apiRouter.get("/group-events", async (req, res) => {
     const result = await appService.fetchGroupEvents();
