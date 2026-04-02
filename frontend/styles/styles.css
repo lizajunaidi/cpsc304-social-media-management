@@ -14,6 +14,30 @@ body {
     margin: 0 auto;
 }
 
+.query-pages-nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.query-pages-nav a {
+    color: #1f4a8a;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.query-pages-nav a:hover {
+    text-decoration: underline;
+}
+
+.query-pages-nav p {
+    margin: 0;
+    text-decoration: underline;
+    font-weight: 600;
+}
+
 h1 {
     font-size: 2rem;
     font-weight: bold;
