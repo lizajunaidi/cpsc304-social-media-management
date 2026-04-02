@@ -199,33 +199,6 @@ async function fetchGroupEvents() {
     });
 }
 
-async function fetchGroupsR1Data() {
-    return await withOracleDB(async (connection) => {
-        const result = await connection.execute(
-            `SELECT name,
-                    member_count,
-                    privacy_setting,
-                    TO_CHAR(creation_date, 'YYYY-MM-DD') AS creation_date,
-                    profile_username,
-                    category_name
-               FROM groups_r1
-              ORDER BY name`
-        );
-
-        const columns = result.metaData.map(col => col.name);
-
-        return {
-            columns,
-            data: result.rows
-        };
-    }).catch(() => {
-        return {
-            columns: [],
-            data: []
-        };
-    });
-}
-
 async function updateGroupEvent(sqlQuery) {
     return runGroupEventUpdate(withOracleDB, sqlQuery);
 }
@@ -325,7 +298,6 @@ module.exports = {
     insert,
     fetchPostsData,
     fetchGroupEvents,
-    fetchGroupsR1Data,
     updateGroupEvent,
     selectReports,
     seedData,

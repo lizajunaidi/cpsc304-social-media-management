@@ -2,63 +2,6 @@ function createGroupEventUpdateFeature(refreshCallbacks) {
     const updateFields = [];
     let availableEvents = [];
 
-    function renderGroupsR1Table(columns, rows, emptyLabel) {
-        const headerElem = document.getElementById('groupsR1Header');
-        const bodyElem = document.getElementById('groupsR1Body');
-
-        if (!headerElem || !bodyElem) {
-            return;
-        }
-
-        headerElem.innerHTML = '';
-        bodyElem.innerHTML = '';
-
-        if (!Array.isArray(columns) || columns.length === 0) {
-            const th = document.createElement('th');
-            th.textContent = emptyLabel;
-            headerElem.appendChild(th);
-            return;
-        }
-
-        columns.forEach((column) => {
-            const th = document.createElement('th');
-            th.textContent = column;
-            headerElem.appendChild(th);
-        });
-
-        (rows || []).forEach((row) => {
-            const tr = document.createElement('tr');
-            row.forEach((cellValue) => {
-                const td = document.createElement('td');
-                td.textContent = cellValue;
-                tr.appendChild(td);
-            });
-            bodyElem.appendChild(tr);
-        });
-    }
-
-    async function fetchGroupsR1Data() {
-        const response = await fetch('/api/groups-r1-data', {
-            method: 'GET'
-        });
-
-        const responseData = await response.json();
-        return {
-            columns: Array.isArray(responseData.columns) ? responseData.columns : [],
-            rows: Array.isArray(responseData.data) ? responseData.data : []
-        };
-    }
-
-    async function refreshGroupsR1Table() {
-        const snapshot = await fetchGroupsR1Data();
-
-        renderGroupsR1Table(
-            snapshot.columns,
-            snapshot.rows,
-            'No GROUPS data available'
-        );
-    }
-
     function clearUpdateMessage() {
         const messageElem = document.getElementById('groupEventUpdateMsg');
         messageElem.textContent = '';
@@ -278,7 +221,6 @@ function createGroupEventUpdateFeature(refreshCallbacks) {
             messageElem.textContent = responseData.message;
             messageElem.className = 'success-msg';
             await fetchAvailableGroupEvents();
-            await refreshGroupsR1Table();
 
             if (typeof refreshCallbacks?.refreshMainTable === 'function') {
                 refreshCallbacks.refreshMainTable();
@@ -302,7 +244,6 @@ function createGroupEventUpdateFeature(refreshCallbacks) {
 
             renderUpdateFields();
             await fetchAvailableGroupEvents();
-            await refreshGroupsR1Table();
         }
     };
 }
