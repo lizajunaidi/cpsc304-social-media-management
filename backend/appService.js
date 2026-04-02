@@ -279,7 +279,7 @@ async function deleteVideo(sqlQuery) {
 async function fetchVideosData() {
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
-            `SELECT post_id, duration
+            `SELECT post_id, fps, quality, length, song_artist, song_title
                FROM videos
               ORDER BY post_id`
         );
