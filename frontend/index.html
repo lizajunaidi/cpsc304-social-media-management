@@ -46,6 +46,8 @@
     <br>
     <hr><br>
 
+
+    <h1>Non-Hardcoded Queries (Insert, Update, Selection)</h1>
     <!-- Insert -->
     <h2>Insert (Posts)</h2>
     <p>Build an INSERT query for POSTS using dropdown + input pairs. Required fields: id and profile_username.</p>
@@ -78,6 +80,19 @@
         </thead>
         <tbody id="postInsertBody"></tbody>
     </table>
+
+     <!-- Profiles data (after Insert into Posts) -->
+     <h2>Profiles Data</h2>
+     <p>Profiles data is shown after Insert into Posts.</p>
+     <table id="dataTable" border="1">
+         <thead>
+             <tr id="tableHeader">
+                 <!-- Columns will be generated dynamically -->
+             </tr>
+         </thead>
+         <tbody>
+         </tbody>
+     </table>
 
     <br>
     <hr><br>
@@ -169,19 +184,6 @@
 
     <br>
     <hr><br>
-
-    <!-- View Table Data -->
-    <h2>View Table Data</h2>
-    <p>Table columns are generated dynamically from the query.</p>
-    <table id="dataTable" border="1">
-        <thead>
-            <tr id="tableHeader">
-                <!-- Columns will be generated dynamically -->
-            </tr>
-        </thead>
-        <tbody>
-        </tbody>
-    </table>
 
     <script src="./insert.js"></script>
     <script src="./update.js"></script>
