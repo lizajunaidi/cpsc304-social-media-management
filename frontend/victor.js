@@ -53,24 +53,22 @@ const nestedAggGroupByQuery = `
     )
 `;
 
-// Categories that have every color present in the category relation
+// Profiles who follow every other profile (relational division)
 const divisionQuery = `
-     SELECT c1.name AS category_name
-     FROM category c1
-     WHERE NOT EXISTS (
-         SELECT 1
-    FROM (
-      SELECT DISTINCT colour
-      FROM category
-    ) colors
-    WHERE NOT EXISTS (
-      SELECT 1
-      FROM category c2
-      WHERE c2.name = c1.name
-        AND c2.colour = colors.colour
-    )
-  )
-  ORDER BY c1.name
+        SELECT p.username
+        FROM profiles p
+        WHERE NOT EXISTS (
+                SELECT 1
+                FROM profiles q
+                WHERE q.username <> p.username
+                    AND NOT EXISTS (
+                            SELECT 1
+                            FROM follows f
+                            WHERE f.follow_username = p.username
+                                AND f.followed_username = q.username
+                    )
+        )
+        ORDER BY p.username
 `;
 
 // Mapping of tableId to corresponding query
