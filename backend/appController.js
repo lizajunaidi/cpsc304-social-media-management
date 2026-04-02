@@ -107,6 +107,12 @@ apiRouter.get("/group-events", async (req, res) => {
     res.json(result);
 });
 
+// Show GROUPS_R1 tuples for update selection
+apiRouter.get("/groups-r1-data", async (req, res) => {
+    const result = await appService.fetchGroupsR1Data();
+    res.json(result);
+});
+
 // Update GROUP_EVENTS non-primary key attributes for a selected tuple
 apiRouter.post("/update-group-event", async (req, res) => {
     const { sqlQuery } = req.body;
