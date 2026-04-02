@@ -55,7 +55,6 @@ function createReportSelectionFeature() {
             removeBtn.addEventListener('click', () => {
                 clauses.splice(index, 1);
                 renderClauseList();
-                renderSelectionSqlPreview();
                 clearSelectionMessage();
             });
 
@@ -81,11 +80,6 @@ function createReportSelectionFeature() {
         });
 
         return `SELECT * FROM report_r1 WHERE ${whereClause};`;
-    }
-
-    function renderSelectionSqlPreview() {
-        const previewElem = document.getElementById('reportSelectionSqlPreview');
-        previewElem.textContent = buildSelectQuery();
     }
 
     function renderResults(columns, rows) {
@@ -210,7 +204,6 @@ function createReportSelectionFeature() {
         document.getElementById('reportValueInput').value = '';
 
         renderClauseList();
-        renderSelectionSqlPreview();
         clearSelectionMessage();
     }
 
@@ -218,7 +211,6 @@ function createReportSelectionFeature() {
         clauses.length = 0;
         document.getElementById('reportValueInput').value = '';
         renderClauseList();
-        renderSelectionSqlPreview();
         clearSelectionMessage();
         renderResults([], []);
     }
@@ -263,7 +255,6 @@ function createReportSelectionFeature() {
 
             renderOperatorOptions(columnElem.value);
             renderClauseList();
-            renderSelectionSqlPreview();
             renderResults([], []);
         }
     };

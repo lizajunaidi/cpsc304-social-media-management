@@ -25,7 +25,6 @@ function createGroupEventUpdateFeature(refreshCallbacks) {
             removeBtn.addEventListener('click', () => {
                 updateFields.splice(index, 1);
                 renderUpdateFields();
-                renderUpdateSqlPreview();
                 clearUpdateMessage();
             });
 
@@ -78,18 +77,6 @@ function createGroupEventUpdateFeature(refreshCallbacks) {
         return `UPDATE group_events SET ${setClause} WHERE group_name = '${escapedGroupName}' AND event_title = '${escapedEventTitle}';`;
     }
 
-    function renderUpdateSqlPreview() {
-        const previewElem = document.getElementById('groupEventUpdateSqlPreview');
-        const sqlQuery = buildUpdateQuery();
-
-        if (!sqlQuery) {
-            previewElem.textContent = 'UPDATE group_events SET ... WHERE group_name = ... AND event_title = ...';
-            return;
-        }
-
-        previewElem.textContent = sqlQuery;
-    }
-
     function renderAvailableTuples() {
         const tableHeader = document.getElementById('groupEventTupleHeader');
         const tableBody = document.getElementById('groupEventTupleBody');
@@ -139,8 +126,6 @@ function createGroupEventUpdateFeature(refreshCallbacks) {
                 option.selected = true;
             }
         });
-
-        renderUpdateSqlPreview();
     }
 
     async function fetchAvailableGroupEvents() {
@@ -190,7 +175,6 @@ function createGroupEventUpdateFeature(refreshCallbacks) {
 
         valueElem.value = '';
         renderUpdateFields();
-        renderUpdateSqlPreview();
         clearUpdateMessage();
     }
 
@@ -198,7 +182,6 @@ function createGroupEventUpdateFeature(refreshCallbacks) {
         updateFields.length = 0;
         document.getElementById('groupEventUpdateValueInput').value = '';
         renderUpdateFields();
-        renderUpdateSqlPreview();
         clearUpdateMessage();
     }
 
@@ -256,12 +239,10 @@ function createGroupEventUpdateFeature(refreshCallbacks) {
             document.getElementById('updateGroupEventBtn').addEventListener('click', updateGroupEvent);
             document.getElementById('clearGroupEventUpdateFieldsBtn').addEventListener('click', clearUpdateFields);
             document.getElementById('groupEventTupleSelect').addEventListener('change', () => {
-                renderUpdateSqlPreview();
                 clearUpdateMessage();
             });
 
             renderUpdateFields();
-            renderUpdateSqlPreview();
             await fetchAvailableGroupEvents();
         }
     };

@@ -17,12 +17,6 @@ function createProjectionFeature() {
         return cols;
     }
 
-    function renderProjectionSqlPreview() {
-        const previewElem = document.getElementById('projectionSqlPreview');
-        const query = buildProjectionQuery();
-        previewElem.textContent = query || 'SELECT ... FROM videos';
-    }
-
     function clearProjectionMessage() {
         const messageElem = document.getElementById('projectionResultMsg');
         messageElem.textContent = '';
@@ -61,8 +55,6 @@ function createProjectionFeature() {
                 curr.disabled = false;
             }
         }
-
-        renderProjectionSqlPreview();
     }
 
     async function runProjection() {

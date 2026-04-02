@@ -21,7 +21,7 @@
     <nav class="query-pages-nav" aria-label="Query pages">
         <p>Link to other query pages:</p>
         <a href="./hardcoded.html">Hardcoded Queries</a>
-        <a href="./nonhardcoded_2.html">Non-Hardcoded Queries Pt. 2.</a>
+        <a href="./nonhardcoded_2.html">Non-Hardcoded Queries (Projection, Delete, Join)</a>
     </nav>
 
     <br>
@@ -70,9 +70,6 @@
         <button id="insertBtn" type="button">Insert</button>
         <button id="clearPostFieldsBtn" type="button">Clear fields</button>
     </div>
-
-    <div class="sql-preview-label">Query preview:</div>
-    <pre id="postSqlPreview" class="sql-preview">INSERT INTO posts (...) VALUES (...)</pre>
     <div id="insertMsg"></div>
     <table id="postInsertTable" border="1">
         <thead>
@@ -130,10 +127,6 @@
         <button id="updateGroupEventBtn" type="button">Update</button>
         <button id="clearGroupEventUpdateFieldsBtn" type="button">Clear fields</button>
     </div>
-
-    <div class="sql-preview-label">Query preview:</div>
-    <pre id="groupEventUpdateSqlPreview"
-        class="sql-preview">UPDATE group_events SET ... WHERE group_name = ... AND event_title = ...</pre>
     <div id="groupEventUpdateMsg"></div>
 
     <br>
@@ -170,9 +163,6 @@
         <button id="runReportSelectionBtn" type="button">Search Reports</button>
         <button id="clearReportClausesBtn" type="button">Clear conditions</button>
     </div>
-
-    <div class="sql-preview-label">Query preview:</div>
-    <pre id="reportSelectionSqlPreview" class="sql-preview">SELECT * FROM report_r1;</pre>
     <div id="reportSelectionMsg"></div>
 
     <table id="reportSelectionTable" border="1">

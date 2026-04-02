@@ -4,18 +4,6 @@ function createJoinFeature() {
         return `SELECT g.name AS group_name, g.privacy_setting, g.creation_date, g.member_count, c.name AS category, c.colour, c.icon FROM groups_r1 g JOIN category c ON g.category_name = c.name WHERE c.name = '${categoryName.replace(/'/g, "''")}'`;
     }
 
-    function renderJoinSqlPreview() {
-        const previewElem = document.getElementById('joinSqlPreview');
-        const categoryName = document.getElementById('joinUsernameInput').value.trim();
-
-        if (!categoryName) {
-            previewElem.textContent = `SELECT g.name, g.privacy_setting, g.creation_date, g.member_count, c.name AS category, c.colour, c.icon FROM groups_r1 g JOIN category c ON g.category_name = c.name WHERE c.name = ...`;
-            return;
-        }
-
-        previewElem.textContent = buildJoinQuery(categoryName);
-    }
-
     function clearJoinMessage() {
         const messageElem = document.getElementById('joinResultMsg');
         messageElem.textContent = '';
@@ -91,12 +79,8 @@ function createJoinFeature() {
 
     return {
         init() {
-            document.getElementById('joinUsernameInput').addEventListener('input', () => {
-                renderJoinSqlPreview();
-                clearJoinMessage();
-            });
+            document.getElementById('joinUsernameInput').addEventListener('input', clearJoinMessage);
             document.getElementById('joinBtn').addEventListener('click', runJoin);
-            renderJoinSqlPreview();
         }
     };
 }
