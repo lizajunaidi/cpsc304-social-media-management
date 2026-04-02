@@ -105,18 +105,6 @@ function createDeleteFeature() {
         const postId = inputElem.value.trim();
 
         messageElem.className = '';
-        
-        if (!postId) {
-            messageElem.textContent = 'Please enter a Post ID to delete.';
-            messageElem.className = 'error-msg';
-            return;
-        }
-
-        if (!/^\d+$/.test(postId)) {
-            messageElem.textContent = 'Post ID must be a positive integer.';
-            messageElem.className = 'error-msg';
-            return;
-        }
 
         const sqlQuery = buildDeleteQuery(postId);
 
