@@ -245,18 +245,19 @@ async function seedData() {
 
 // executes deletion query
 async function deletePhoto(sqlQuery) {
+    // input sanitization for delete
     if (typeof sqlQuery !== "string" || sqlQuery.trim().length === 0) {
         return { success: false, message: "Provide a non-empty DELETE query." };
     }
-
-    // sanitize input and ensure that input is in valid format 
-    const match = sqlQuery.trim().match(/^DELETE FROM photos_r1 WHERE post_id = (\d+);?$/i);
-    if (!match) {
+    
+    const trimmed = sqlQuery.trim();
+    const anyMatch = trimmed.match(/^DELETE FROM photos_r1 WHERE post_id = (.+?);?$/i);
+    if (!anyMatch) {
         return { success: false, message: "Invalid DELETE query format." };
     }
-
-    const postId = parseInt(match[1], 10);
-    if (!Number.isInteger(postId) || postId <= 0) {
+    
+    const postId = parseInt(anyMatch[1], 10);
+    if (!Number.isInteger(postId) || postId <= 0 || String(postId) !== anyMatch[1].trim()) {
         return { success: false, message: "Post ID must be a positive integer." };
     }
 
