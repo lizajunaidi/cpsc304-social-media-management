@@ -43,6 +43,48 @@ function createDeleteFeature() {
         });
     }
 
+
+    async function fetchFiltersRelationTable() {
+        const response = await fetch('/api/table-data', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ query: 'SELECT * FROM filters ORDER BY name' })
+        });
+
+        const responseData = await response.json();
+        const columns = responseData.columns || [];
+        const rows = responseData.data || [];
+
+        const headerElem = document.getElementById('deleteFiltersHeader');
+        const bodyElem = document.getElementById('deleteFiltersBody');
+
+        headerElem.innerHTML = '';
+        bodyElem.innerHTML = '';
+
+        if (columns.length === 0) {
+            const th = document.createElement('th');
+            th.textContent = 'No FILTERS data available';
+            headerElem.appendChild(th);
+            return;
+        }
+
+        columns.forEach((column) => {
+            const th = document.createElement('th');
+            th.textContent = column;
+            headerElem.appendChild(th);
+        });
+
+        rows.forEach((row) => {
+            const tr = document.createElement('tr');
+            row.forEach((field) => {
+                const td = document.createElement('td');
+                td.textContent = field;
+                tr.appendChild(td);
+            });
+            bodyElem.appendChild(tr);
+        });
+    }
+
     function buildDeleteQuery(postId) {
         return `DELETE FROM photos_r1 WHERE post_id = ${postId};`;
     }
@@ -87,6 +129,7 @@ function createDeleteFeature() {
             messageElem.className = 'success-msg';
             inputElem.value = '';
             await fetchPhotosRelationTable();
+            await fetchFiltersRelationTable();
             return;
         }
 
@@ -99,6 +142,7 @@ function createDeleteFeature() {
             document.getElementById('deletePostIdInput').addEventListener('input', clearDeleteMessage);
             document.getElementById('deleteBtn').addEventListener('click', deleteVideo);
             fetchPhotosRelationTable();
+            fetchFiltersRelationTable();
         }
     };
 }

@@ -102,8 +102,8 @@
         <br>
         <hr><br>
 
-        <h2>Delete (Videos)</h2>
-        <p>Enter a Post ID to delete the corresponding video.
+        <h2>Delete (Photos)</h2>
+        <p>Enter a Post ID to delete the corresponding photo. Any associated filters will also be deleted.
         </p>
 
         <div class="insert-builder-row">
@@ -111,13 +111,20 @@
             <button id="deleteBtn" type="button">Delete</button>
         </div>
         <div id="deleteMsg"></div>
+        <h3>Photos</h3>
         <table id="deleteVideoTable">
             <thead>
                 <tr id="deleteVideoHeader"></tr>
             </thead>
             <tbody id="deleteVideoBody"></tbody>
         </table>
-
+        <h3>Filters</h3>
+        <table id="deleteFiltersTable">
+            <thead>
+                <tr id="deleteFiltersHeader"></tr>
+            </thead>
+            <tbody id="deleteFiltersBody"></tbody>
+        </table>
         <br>
         <hr><br>
 
