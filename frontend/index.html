@@ -51,7 +51,6 @@
     <!-- Insert -->
     <h2>Insert (Posts)</h2>
     <p>Build an INSERT query for POSTS using dropdown + input pairs. Required fields: id and profile_username.</p>
-
     <div id="insertBuilderRow" class="insert-builder-row">
         <select id="postColumnSelect" aria-label="Post column selector">
             <option value="id">id</option>
@@ -63,7 +62,6 @@
         <input id="postValueInput" type="text" placeholder="Enter value for selected column" />
         <button id="addPostField" type="button">Add field</button>
     </div>
-
     <div id="postFieldList" class="post-field-list"></div>
 
     <div class="insert-actions">
@@ -71,6 +69,7 @@
         <button id="clearPostFieldsBtn" type="button">Clear fields</button>
     </div>
     <div id="insertMsg"></div>
+    <h3>Posts</h3>
     <table id="postInsertTable" border="1">
         <thead>
             <tr id="postInsertHeader"></tr>
@@ -78,9 +77,8 @@
         <tbody id="postInsertBody"></tbody>
     </table>
 
-     <!-- Profiles data (after Insert into Posts) -->
-     <h2>Profiles Data</h2>
-     <p>Profiles data is shown after Insert into Posts.</p>
+     <!-- Profiles table (after Insert into Posts) -->
+     <h3>Profiles</h3>
      <table id="dataTable" border="1">
          <thead>
              <tr id="tableHeader">
@@ -95,21 +93,11 @@
     <hr><br>
 
     <!-- Update Group_Events -->
-    <h2>Update (Group_Events)</h2>
-    <p>Select an existing tuple by primary key, then update one or more non-primary key attributes.</p>
+    <h2>Update (Group Events)</h2>
 
-    <label for="groupEventTupleSelect">Select tuple (group_name | event_title):</label>
+    <label for="groupEventTupleSelect">Select an event by (group_name | event_title):</label>
     <select id="groupEventTupleSelect" aria-label="Group event tuple selector"></select>
-
-    <div class="group-event-tuples-container">
-        <table id="groupEventTupleTable" border="1">
-            <thead>
-                <tr id="groupEventTupleHeader"></tr>
-            </thead>
-            <tbody id="groupEventTupleBody"></tbody>
-        </table>
-    </div>
-
+    <p>Select event details to update:</p>
     <div id="groupEventUpdateBuilderRow" class="insert-builder-row">
         <select id="groupEventUpdateColumnSelect" aria-label="Group event update column selector">
             <option value="event_date">event_date (YYYY-MM-DD)</option>
@@ -128,13 +116,22 @@
         <button id="clearGroupEventUpdateFieldsBtn" type="button">Clear fields</button>
     </div>
     <div id="groupEventUpdateMsg"></div>
+    <h3>Group Events</h3>
+    <div class="group-event-tuples-container">
+        <table id="groupEventTupleTable" border="1">
+            <thead>
+                <tr id="groupEventTupleHeader"></tr>
+            </thead>
+            <tbody id="groupEventTupleBody"></tbody>
+        </table>
+    </div>
 
     <br>
     <hr><br>
 
     <!-- Selection on Reports -->
     <h2>Selection (Reports)</h2>
-    <p>Add any number of conditions and chain them with AND/OR to search REPORT_R1 tuples.</p>
+    <p>Add any number of conditions and chain them with AND/OR to search reports.</p>
 
     <div class="insert-builder-row">
         <select id="reportColumnSelect" aria-label="Reports selection column selector">
@@ -165,6 +162,7 @@
     </div>
     <div id="reportSelectionMsg"></div>
 
+    <h3>Reports</h3>
     <table id="reportSelectionTable" border="1">
         <thead>
             <tr id="reportSelectionHeader"></tr>
