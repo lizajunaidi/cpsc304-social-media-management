@@ -104,6 +104,24 @@ function showFeedback(messageId, text, type) {
     }
 }
 
+function clearTable(tableId) {
+    const table = document.getElementById(tableId);
+    if (!table) {
+        return;
+    }
+
+    const headerRow = table.querySelector('thead tr');
+    const tbody = table.querySelector('tbody');
+
+    if (headerRow) {
+        headerRow.innerHTML = '';
+    }
+
+    if (tbody) {
+        tbody.innerHTML = '';
+    }
+}
+
 // Helper function to parse query results
 async function parseResults(tableId, response) {
     const table = document.getElementById(tableId);
@@ -168,6 +186,10 @@ async function runQuery(tableId) {
     try {
         const query = QUERY_BY_TABLE_ID[tableId];
         const messageId = MESSAGE_ID_BY_TABLE_ID[tableId];
+
+        // Always clear previous results before rendering new data.
+        clearTable(tableId);
+
         if (!query) {
             console.error(`Invalid tableId: ${tableId}`);
             showFeedback(messageId, 'Invalid query target.', 'error');
