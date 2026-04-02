@@ -244,12 +244,12 @@ async function seedData() {
     });
 }
 
-async function deleteVideo(sqlQuery) {
+async function deletePhoto(sqlQuery) {
     if (typeof sqlQuery !== "string" || sqlQuery.trim().length === 0) {
         return { success: false, message: "Provide a non-empty DELETE query." };
     }
 
-    const match = sqlQuery.trim().match(/^DELETE FROM videos WHERE post_id = (\d+);?$/i);
+    const match = sqlQuery.trim().match(/^DELETE FROM photos_r1 WHERE post_id = (\d+);?$/i);
     if (!match) {
         return { success: false, message: "Invalid DELETE query format." };
     }
@@ -261,40 +261,31 @@ async function deleteVideo(sqlQuery) {
 
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
-            "DELETE FROM videos WHERE post_id = :postId",
+            "DELETE FROM photos_r1 WHERE post_id = :postId",
             { postId },
             { autoCommit: true }
         );
 
         if (result.rowsAffected === 0) {
-            return { success: false, message: `No video found with Post ID ${postId}.` };
+            return { success: false, message: `No photo found with Post ID ${postId}.` };
         }
-
-        return { success: true, message: `Video with Post ID ${postId} deleted successfully.` };
+        return { success: true, message: `Photo with Post ID ${postId} deleted successfully. Any associated filters were also deleted.` };
     }).catch(() => {
         return { success: false, message: "Unable to reach the database for delete." };
     });
 }
 
-async function fetchVideosData() {
+async function fetchPhotosData() {
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
-            `SELECT post_id, fps, quality, length, song_artist, song_title
-               FROM videos
+            `SELECT post_id, format_type, dimensions
+               FROM photos_r1
               ORDER BY post_id`
         );
-
         const columns = result.metaData.map(col => col.name);
-
-        return {
-            columns,
-            data: result.rows
-        };
+        return { columns, data: result.rows };
     }).catch(() => {
-        return {
-            columns: [],
-            data: []
-        };
+        return { columns: [], data: [] };
     });
 }
 
@@ -309,6 +300,6 @@ module.exports = {
     selectReports,
     seedData,
     withOracleDB,
-    deleteVideo,
-    fetchVideosData
+    deletePhoto: deletePhoto,
+    fetchPhotosData,
 };

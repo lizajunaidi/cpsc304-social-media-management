@@ -1,6 +1,6 @@
 function createDeleteFeature() {
 
-    async function fetchVideosRelationTable() {
+    async function fetchPhotosRelationTable() {
         const headerElem = document.getElementById('deleteVideoHeader');
         const bodyElem = document.getElementById('deleteVideoBody');
 
@@ -8,7 +8,7 @@ function createDeleteFeature() {
             return;
         }
 
-        const response = await fetch('/api/videos-data', {
+        const response = await fetch('/api/photos-data', {
             method: 'GET'
         });
 
@@ -21,7 +21,7 @@ function createDeleteFeature() {
 
         if (columns.length === 0) {
             const th = document.createElement('th');
-            th.textContent = 'No VIDEOS data available';
+            th.textContent = 'No PHOTOS data available';
             headerElem.appendChild(th);
             return;
         }
@@ -44,7 +44,7 @@ function createDeleteFeature() {
     }
 
     function buildDeleteQuery(postId) {
-        return `DELETE FROM videos WHERE post_id = ${postId};`;
+        return `DELETE FROM photos_r1 WHERE post_id = ${postId};`;
     }
 
     function clearDeleteMessage() {
@@ -86,7 +86,7 @@ function createDeleteFeature() {
             messageElem.textContent = responseData.message;
             messageElem.className = 'success-msg';
             inputElem.value = '';
-            await fetchVideosRelationTable();
+            await fetchPhotosRelationTable();
             return;
         }
 
@@ -98,7 +98,7 @@ function createDeleteFeature() {
         init() {
             document.getElementById('deletePostIdInput').addEventListener('input', clearDeleteMessage);
             document.getElementById('deleteBtn').addEventListener('click', deleteVideo);
-            fetchVideosRelationTable();
+            fetchPhotosRelationTable();
         }
     };
 }

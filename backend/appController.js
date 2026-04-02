@@ -160,7 +160,7 @@ apiRouter.post("/delete", async (req, res) => {
     const { sqlQuery } = req.body;
 
     try {
-        const result = await appService.deleteVideo(sqlQuery);
+        const result = await appService.deletePhoto(sqlQuery);
         if (result.success) {
             res.json(result);
         } else {
@@ -169,14 +169,14 @@ apiRouter.post("/delete", async (req, res) => {
     } catch (err) {
         res.status(500).json({
             success: false,
-            message: "Unexpected server error while delete videos."
+            message: "Unexpected server error while delete photos."
         });
     }
 });
 
-// Fetch VIDEOS relation data for delete section preview
-apiRouter.get("/videos-data", async (req, res) => {
-    const result = await appService.fetchVideosData();
+// Fetch PHOTOS relation data for delete section
+apiRouter.get("/photos-data", async (req, res) => {
+    const result = await appService.fetchPhotosData();
     res.json(result);
 });
 
