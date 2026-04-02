@@ -395,4 +395,13 @@ insert into follows values ( 'Emily',
 insert into follows values ( 'Linda',
                              'Emily' );
 
+insert into follows values ( 'Victor',
+                             'Liza' );
+
+insert into follows values ( 'Linda',
+                             'Liza' );
+
+insert into follows values ( 'Pilar',
+                             'Liza' );
+
 commit;
