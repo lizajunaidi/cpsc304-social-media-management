@@ -1,5 +1,48 @@
 function createDeleteFeature() {
 
+    async function fetchVideosRelationTable() {
+        const headerElem = document.getElementById('deleteVideoHeader');
+        const bodyElem = document.getElementById('deleteVideoBody');
+
+        if (!headerElem || !bodyElem) {
+            return;
+        }
+
+        const response = await fetch('/api/videos-data', {
+            method: 'GET'
+        });
+
+        const responseData = await response.json();
+        const columns = responseData.columns || [];
+        const rows = responseData.data || [];
+
+        headerElem.innerHTML = '';
+        bodyElem.innerHTML = '';
+
+        if (columns.length === 0) {
+            const th = document.createElement('th');
+            th.textContent = 'No VIDEOS data available';
+            headerElem.appendChild(th);
+            return;
+        }
+
+        columns.forEach((column) => {
+            const th = document.createElement('th');
+            th.textContent = column;
+            headerElem.appendChild(th);
+        });
+
+        rows.forEach((row) => {
+            const tr = document.createElement('tr');
+            row.forEach((field) => {
+                const td = document.createElement('td');
+                td.textContent = field;
+                tr.appendChild(td);
+            });
+            bodyElem.appendChild(tr);
+        });
+    }
+
     function buildDeleteQuery(postId) {
         return `DELETE FROM videos WHERE post_id = ${postId};`;
     }
@@ -56,6 +99,7 @@ function createDeleteFeature() {
             messageElem.className = 'success-msg';
             inputElem.value = '';
             renderDeleteSqlPreview();
+            await fetchVideosRelationTable();
             return;
         }
 
@@ -71,6 +115,7 @@ function createDeleteFeature() {
             });
             document.getElementById('deleteBtn').addEventListener('click', deleteVideo);
             renderDeleteSqlPreview();
+            fetchVideosRelationTable();
         }
     };
 }

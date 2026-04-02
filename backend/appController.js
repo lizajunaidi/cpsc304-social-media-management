@@ -174,4 +174,10 @@ apiRouter.post("/delete", async (req, res) => {
     }
 });
 
+// Fetch VIDEOS relation data for delete section preview
+apiRouter.get("/videos-data", async (req, res) => {
+    const result = await appService.fetchVideosData();
+    res.json(result);
+});
+
 module.exports = { apiRouter };

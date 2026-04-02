@@ -276,6 +276,28 @@ async function deleteVideo(sqlQuery) {
     });
 }
 
+async function fetchVideosData() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT post_id, duration
+               FROM videos
+              ORDER BY post_id`
+        );
+
+        const columns = result.metaData.map(col => col.name);
+
+        return {
+            columns,
+            data: result.rows
+        };
+    }).catch(() => {
+        return {
+            columns: [],
+            data: []
+        };
+    });
+}
+
 module.exports = {
     testOracleConnection,
     fetchTableData,
@@ -287,5 +309,6 @@ module.exports = {
     selectReports,
     seedData,
     withOracleDB,
-    deleteVideo
+    deleteVideo,
+    fetchVideosData
 };
