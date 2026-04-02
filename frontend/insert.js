@@ -61,7 +61,6 @@ function createInsertFeature(refreshTableCallback) {
             removeBtn.addEventListener('click', () => {
                 postInsertFields.splice(index, 1);
                 renderPostFields();
-                renderPostSqlPreview();
                 clearInsertMessage();
             });
 
@@ -82,18 +81,6 @@ function createInsertFeature(refreshTableCallback) {
             .join(', ');
 
         return `INSERT INTO posts (${columns}) VALUES (${values});`;
-    }
-
-    function renderPostSqlPreview() {
-        const previewElem = document.getElementById('postSqlPreview');
-        const sqlQuery = buildInsertQuery();
-
-        if (!sqlQuery) {
-            previewElem.textContent = 'INSERT INTO posts (...) VALUES (...)';
-            return;
-        }
-
-        previewElem.textContent = sqlQuery;
     }
 
     function clearInsertMessage() {
@@ -134,7 +121,6 @@ function createInsertFeature(refreshTableCallback) {
 
         valueElem.value = '';
         renderPostFields();
-        renderPostSqlPreview();
         clearInsertMessage();
     }
 
@@ -142,7 +128,6 @@ function createInsertFeature(refreshTableCallback) {
         postInsertFields.length = 0;
         document.getElementById('postValueInput').value = '';
         renderPostFields();
-        renderPostSqlPreview();
         clearInsertMessage();
     }
 
@@ -198,7 +183,6 @@ function createInsertFeature(refreshTableCallback) {
             document.getElementById('insertBtn').addEventListener('click', insert);
             document.getElementById('clearPostFieldsBtn').addEventListener('click', clearPostFields);
             renderPostFields();
-            renderPostSqlPreview();
             fetchPostsRelationTable();
         }
     };

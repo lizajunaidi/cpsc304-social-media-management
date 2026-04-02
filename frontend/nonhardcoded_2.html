@@ -90,9 +90,6 @@
             </select>
         </div>
 
-        <div class="sql-preview-label">Query preview:</div>
-        <pre id="projectionSqlPreview" class="sql-preview">SELECT ... FROM photos_r1</pre>
-
         <button id="projectionQuery" type="button">Run Query</button>
         <div id="projectionResultMsg"></div>
         <table id="projectionTable">
@@ -113,9 +110,6 @@
             <input id="deletePostIdInput" type="text" placeholder="Enter Post ID (e.g. 42)" />
             <button id="deleteBtn" type="button">Delete</button>
         </div>
-
-        <div class="sql-preview-label">Query preview:</div>
-        <pre id="deleteSqlPreview" class="sql-preview">DELETE FROM videos WHERE post_id = ...</pre>
         <div id="deleteMsg"></div>
         <table id="deleteVideoTable">
             <thead>
@@ -135,10 +129,6 @@
             <input id="joinUsernameInput" type="text" placeholder="Enter category name (e.g. Sports)" />
             <button id="joinBtn" type="button">Run Query</button>
         </div>
-
-        <div class="sql-preview-label">Query preview:</div>
-        <pre id="joinSqlPreview"
-            class="sql-preview">SELECT g.name, g.privacy_setting, g.creation_date, g.member_count, c.name AS category, c.colour, c.icon FROM groups_r1 g JOIN category c ON g.category_name = c.name WHERE c.name = ...</pre>
         <div id="joinResultMsg"></div>
         <table id="joinTable">
             <thead>

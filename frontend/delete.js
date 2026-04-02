@@ -47,18 +47,6 @@ function createDeleteFeature() {
         return `DELETE FROM videos WHERE post_id = ${postId};`;
     }
 
-    function renderDeleteSqlPreview() {
-        const previewElem = document.getElementById('deleteSqlPreview');
-        const postId = document.getElementById('deletePostIdInput').value.trim();
-
-        if (!postId) {
-            previewElem.textContent = 'DELETE FROM videos WHERE post_id = ...';
-            return;
-        }
-
-        previewElem.textContent = buildDeleteQuery(postId);
-    }   
-
     function clearDeleteMessage() {
         const messageElem = document.getElementById('deleteMsg');
         messageElem.textContent = '';
@@ -98,7 +86,6 @@ function createDeleteFeature() {
             messageElem.textContent = responseData.message;
             messageElem.className = 'success-msg';
             inputElem.value = '';
-            renderDeleteSqlPreview();
             await fetchVideosRelationTable();
             return;
         }
@@ -109,12 +96,8 @@ function createDeleteFeature() {
 
     return {
         init() {
-            document.getElementById('deletePostIdInput').addEventListener('input', () => {
-                renderDeleteSqlPreview();
-                clearDeleteMessage();
-            });
+            document.getElementById('deletePostIdInput').addEventListener('input', clearDeleteMessage);
             document.getElementById('deleteBtn').addEventListener('click', deleteVideo);
-            renderDeleteSqlPreview();
             fetchVideosRelationTable();
         }
     };
