@@ -269,7 +269,7 @@ async function deletePhoto(sqlQuery) {
         if (result.rowsAffected === 0) {
             return { success: false, message: `No photo found with Post ID ${postId}.` };
         }
-        return { success: true, message: `Photo with Post ID ${postId} deleted successfully. Any associated filters were also deleted.` };
+        return { success: true, message: `Photo with Post ID ${postId} deleted successfully.` };
     }).catch(() => {
         return { success: false, message: "Unable to reach the database for delete." };
     });
