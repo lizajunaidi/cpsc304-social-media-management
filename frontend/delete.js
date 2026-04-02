@@ -1,5 +1,6 @@
 function createDeleteFeature() {
 
+    // fetch photos table
     async function fetchPhotosRelationTable() {
         const headerElem = document.getElementById('deleteVideoHeader');
         const bodyElem = document.getElementById('deleteVideoBody');
@@ -44,6 +45,7 @@ function createDeleteFeature() {
     }
 
 
+    // fetch filters table
     async function fetchFiltersRelationTable() {
         const response = await fetch('/api/table-data', {
             method: 'POST',
@@ -85,6 +87,7 @@ function createDeleteFeature() {
         });
     }
 
+    // build the query for deleting based on user provided postId
     function buildDeleteQuery(postId) {
         return `DELETE FROM photos_r1 WHERE post_id = ${postId};`;
     }
@@ -95,13 +98,14 @@ function createDeleteFeature() {
         messageElem.className = '';
     }
 
+    // call delete endpoint here
     async function deleteVideo() {
         const inputElem = document.getElementById('deletePostIdInput');
         const messageElem = document.getElementById('deleteMsg');
         const postId = inputElem.value.trim();
 
         messageElem.className = '';
-
+        
         if (!postId) {
             messageElem.textContent = 'Please enter a Post ID to delete.';
             messageElem.className = 'error-msg';

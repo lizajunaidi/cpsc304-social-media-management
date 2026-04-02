@@ -243,11 +243,13 @@ async function seedData() {
     });
 }
 
+// executes deletion query
 async function deletePhoto(sqlQuery) {
     if (typeof sqlQuery !== "string" || sqlQuery.trim().length === 0) {
         return { success: false, message: "Provide a non-empty DELETE query." };
     }
 
+    // sanitize input and ensure that input is in valid format 
     const match = sqlQuery.trim().match(/^DELETE FROM photos_r1 WHERE post_id = (\d+);?$/i);
     if (!match) {
         return { success: false, message: "Invalid DELETE query format." };
@@ -273,7 +275,7 @@ async function deletePhoto(sqlQuery) {
         return { success: false, message: "Unable to reach the database for delete." };
     });
 }
-
+// gets photo table data by sending query to the database
 async function fetchPhotosData() {
     return await withOracleDB(async (connection) => {
         const result = await connection.execute(
