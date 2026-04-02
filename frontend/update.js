@@ -93,7 +93,7 @@ function createGroupEventUpdateFeature(refreshCallbacks) {
             tupleSelectElem.appendChild(option);
 
             const emptyHeader = document.createElement('th');
-            emptyHeader.textContent = 'No tuples available';
+            emptyHeader.textContent = 'No GROUP_EVENTS data available';
             tableHeader.appendChild(emptyHeader);
             return;
         }

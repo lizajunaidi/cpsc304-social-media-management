@@ -26,48 +26,71 @@ async function fetchTableData(query = "SELECT * FROM PROFILES") {
     const tableHeader = document.getElementById('tableHeader');
     const tableBody = tableElement.querySelector('tbody');
 
-    const response = await fetch('/api/table-data', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ query })
-    });
+    try {
+        const response = await fetch('/api/table-data', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ query })
+        });
 
-    const responseData = await response.json();
-    const tableColumns = responseData.columns;
-    const tableContent = responseData.data;
+        const responseData = await response.json();
+        const tableColumns = Array.isArray(responseData.columns) ? responseData.columns : [];
+        const tableContent = Array.isArray(responseData.data) ? responseData.data : [];
 
-    // Generate table header dynamically
-    if (tableHeader) {
-        tableHeader.innerHTML = '';
+        // Generate table header dynamically
+        if (tableHeader) {
+            tableHeader.innerHTML = '';
 
-        if (tableColumns.length === 0) {
-            // No columns means table doesn't exist yet
-            const th = document.createElement('th');
-            th.textContent = 'No data - Click reset to initialize schema';
-            tableHeader.appendChild(th);
-        } else {
-            tableColumns.forEach(col => {
+            if (tableColumns.length === 0) {
+                // No columns means table doesn't exist yet
                 const th = document.createElement('th');
-                th.textContent = col;
+                th.textContent = 'No data - Click reset to initialize schema';
                 tableHeader.appendChild(th);
+            } else {
+                tableColumns.forEach(col => {
+                    const th = document.createElement('th');
+                    th.textContent = col;
+                    tableHeader.appendChild(th);
+                });
+            }
+        }
+
+        // Clear and populate table body
+        if (tableBody) {
+            tableBody.innerHTML = '';
+        }
+
+        if (tableContent.length === 0) {
+            if (tableHeader) {
+                tableHeader.innerHTML = '';
+                const th = document.createElement('th');
+                th.textContent = 'No PROFILES data available';
+                tableHeader.appendChild(th);
+            }
+            return;
+        }
+
+        tableContent.forEach(row => {
+            const tr = tableBody.insertRow();
+            row.forEach((field, index) => {
+                const cell = tr.insertCell(index);
+                cell.textContent = field;
             });
+        });
+    } catch (error) {
+        if (tableHeader) {
+            tableHeader.innerHTML = '';
+            const th = document.createElement('th');
+            th.textContent = 'No table data available';
+            tableHeader.appendChild(th);
+        }
+
+        if (tableBody) {
+            tableBody.innerHTML = '';
         }
     }
-
-    // Clear and populate table body
-    if (tableBody) {
-        tableBody.innerHTML = '';
-    }
-
-    tableContent.forEach(row => {
-        const tr = tableBody.insertRow();
-        row.forEach((field, index) => {
-            const cell = tr.insertCell(index);
-            cell.textContent = field;
-        });
-    });
 }
 
 // Reset database schema

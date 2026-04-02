@@ -91,7 +91,7 @@ function createReportSelectionFeature() {
 
         if (!columns || columns.length === 0) {
             const th = document.createElement('th');
-            th.textContent = 'No results';
+            th.textContent = 'No REPORTS data available';
             tableHeader.appendChild(th);
             return;
         }
