@@ -207,12 +207,12 @@ function createReportSelectionFeature() {
         clearSelectionMessage();
     }
 
-    function clearClauses() {
+    async function clearClauses() {
         clauses.length = 0;
         document.getElementById('reportValueInput').value = '';
         renderClauseList();
         clearSelectionMessage();
-        renderResults([], []);
+        await loadInitialReports();
     }
 
     async function runSelection() {
