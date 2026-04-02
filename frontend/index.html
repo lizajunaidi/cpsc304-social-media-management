@@ -94,7 +94,7 @@
 
     <!-- Update Group_Events -->
     <h2>Update (Group Events)</h2>
-
+    <!--Note that Oracle does not support ON UPDATE (e.g., for ON UPDATE CASCADE), and we know that foreign keys should be updated -->
     <label for="groupEventTupleSelect">Select an event by (group_name | event_title):</label>
     <select id="groupEventTupleSelect" aria-label="Group event tuple selector"></select>
     <p>Select event details to update:</p>
@@ -107,6 +107,8 @@
         </select>
         <input id="groupEventUpdateValueInput" type="text" placeholder="Enter value for selected update column" />
         <button id="addGroupEventUpdateField" type="button">Add update field</button>
+        
+    <p>Note that events cannot coincide, so event_date, start_time, end_time, and event_location must be UNIQUE. </p>
     </div>
 
     <div id="groupEventUpdateFieldList" class="post-field-list"></div>
