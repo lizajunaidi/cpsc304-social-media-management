@@ -4,13 +4,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Liza's Queries</title>
+    <title>nonhardcoded_2</title>
     <link rel="stylesheet" href="./styles/styles.css">
 </head>
 
 <body>
     <main>
-        <h1>Liza's Queries</h1>
+        <h1>nonhardcoded_2</h1>
         <p><a href="./index.html">Back to Index</a></p>
 
         <br>
@@ -44,14 +44,16 @@
                 <option value="dimensions">dimensions</option>
             </select>
         </div>
-        
+
         <div class="sql-preview-label">Query preview:</div>
         <pre id="projectionSqlPreview" class="sql-preview">SELECT ... FROM photos_r1</pre>
-        
+
         <button id="projectionQuery" type="button">Run Query</button>
         <div id="projectionResultMsg"></div>
         <table id="projectionTable">
-            <thead><tr></tr></thead>
+            <thead>
+                <tr></tr>
+            </thead>
             <tbody></tbody>
         </table>
 
@@ -71,7 +73,9 @@
         <pre id="deleteSqlPreview" class="sql-preview">DELETE FROM videos WHERE post_id = ...</pre>
         <div id="deleteMsg"></div>
         <table id="deleteVideoTable">
-            <thead><tr id="deleteVideoHeader"></tr></thead>
+            <thead>
+                <tr id="deleteVideoHeader"></tr>
+            </thead>
             <tbody id="deleteVideoBody"></tbody>
         </table>
 
@@ -81,17 +85,20 @@
         <!-- Join (Groups/Category) -->
         <h2>Join (Groups/Category)</h2>
         <p>Enter a category name to find all groups in that category.</p>
-        
+
         <div class="insert-builder-row">
             <input id="joinUsernameInput" type="text" placeholder="Enter category name (e.g. Sports)" />
             <button id="joinBtn" type="button">Run Query</button>
         </div>
-        
+
         <div class="sql-preview-label">Query preview:</div>
-        <pre id="joinSqlPreview" class="sql-preview">SELECT g.name, g.privacy_setting, g.creation_date, g.member_count, c.name AS category, c.colour, c.icon FROM groups_r1 g JOIN category c ON g.category_name = c.name WHERE c.name = ...</pre>
+        <pre id="joinSqlPreview"
+            class="sql-preview">SELECT g.name, g.privacy_setting, g.creation_date, g.member_count, c.name AS category, c.colour, c.icon FROM groups_r1 g JOIN category c ON g.category_name = c.name WHERE c.name = ...</pre>
         <div id="joinResultMsg"></div>
         <table id="joinTable">
-            <thead><tr></tr></thead>
+            <thead>
+                <tr></tr>
+            </thead>
             <tbody></tbody>
         </table>
     </main>
