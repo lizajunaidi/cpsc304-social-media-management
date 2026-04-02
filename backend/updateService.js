@@ -250,6 +250,8 @@ function parseUpdateQuery(sqlQuery) {
     };
 }
 
+// Note that Oracle does not support ON UPDATE (e.g., for ON UPDATE CASCADE). 
+// We know that foreign keys should be updated.
 async function updateGroupEvent(withOracleDB, sqlQuery) {
     const parseResult = parseUpdateQuery(sqlQuery);
     if (!parseResult.success) {

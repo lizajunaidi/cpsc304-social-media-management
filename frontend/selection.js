@@ -91,7 +91,7 @@ function createReportSelectionFeature() {
 
         if (!columns || columns.length === 0) {
             const th = document.createElement('th');
-            th.textContent = 'No results';
+            th.textContent = 'No REPORTS data available';
             tableHeader.appendChild(th);
             return;
         }
@@ -207,12 +207,12 @@ function createReportSelectionFeature() {
         clearSelectionMessage();
     }
 
-    function clearClauses() {
+    async function clearClauses() {
         clauses.length = 0;
         document.getElementById('reportValueInput').value = '';
         renderClauseList();
         clearSelectionMessage();
-        renderResults([], []);
+        await loadInitialReports();
     }
 
     async function runSelection() {
@@ -241,6 +241,25 @@ function createReportSelectionFeature() {
         renderResults([], []);
     }
 
+    async function loadInitialReports() {
+        const response = await fetch('/api/select-reports', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ sqlQuery: 'SELECT * FROM report_r1;' })
+        });
+
+        const responseData = await response.json();
+
+        if (response.ok && responseData.success) {
+            renderResults(responseData.columns, responseData.data);
+            return;
+        }
+
+        renderResults([], []);
+    }
+
     return {
         init() {
             const columnElem = document.getElementById('reportColumnSelect');
@@ -255,7 +274,7 @@ function createReportSelectionFeature() {
 
             renderOperatorOptions(columnElem.value);
             renderClauseList();
-            renderResults([], []);
+            loadInitialReports();
         }
     };
 }
