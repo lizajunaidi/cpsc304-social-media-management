@@ -1,16 +1,16 @@
 function createProjectionFeature() {
 
-    const allColumns = ['post_id', 'format_type', 'dimensions'];
+    const allColumns = ['post_id', 'fps', 'quality', 'length', 'song_artist', 'song_title'];
 
     function buildProjectionQuery() {
         const selected = getSelectedColumns();
         if (selected.length === 0) return '';
-        return `SELECT ${selected.join(', ')} FROM photos_r1`;
+        return `SELECT ${selected.join(', ')} FROM videos`;
     }
 
     function getSelectedColumns() {
         const cols = [];
-        [1, 2, 3].forEach(i => {
+        [1, 2, 3, 4, 5, 6].forEach(i => {
             const val = document.getElementById(`proj-slot-${i}`).value;
             if (val !== 'none') cols.push(val);
         });
@@ -20,7 +20,7 @@ function createProjectionFeature() {
     function renderProjectionSqlPreview() {
         const previewElem = document.getElementById('projectionSqlPreview');
         const query = buildProjectionQuery();
-        previewElem.textContent = query || 'SELECT ... FROM photos_r1';
+        previewElem.textContent = query || 'SELECT ... FROM videos';
     }
 
     function clearProjectionMessage() {
@@ -36,13 +36,12 @@ function createProjectionFeature() {
 
     function updateSlotOptions() {
         const selected = [];
-        [1, 2, 3].forEach(i => {
+        [1, 2, 3, 4, 5, 6].forEach(i => {
             const val = document.getElementById(`proj-slot-${i}`).value;
             if (val !== 'none') selected.push({ slot: i, val });
         });
-
-
-        [1, 2, 3].forEach(i => {
+        
+        [1, 2, 3, 4, 5, 6].forEach(i => {
             const select = document.getElementById(`proj-slot-${i}`);
             const currentVal = select.value;
             Array.from(select.options).forEach(opt => {
@@ -52,22 +51,15 @@ function createProjectionFeature() {
             });
         });
 
-        const slot1 = document.getElementById('proj-slot-1').value;
-        const slot2 = document.getElementById('proj-slot-2');
-        const slot3 = document.getElementById('proj-slot-3');
-
-        if (slot1 === 'none') {
-            slot2.value = 'none';
-            slot2.disabled = true;
-        } else {
-            slot2.disabled = false;
-        }
-
-        if (slot2.value === 'none') {
-            slot3.value = 'none';
-            slot3.disabled = true;
-        } else {
-            slot3.disabled = false;
+        for (let i = 2; i <= 6; i++) {
+            const prev = document.getElementById(`proj-slot-${i - 1}`);
+            const curr = document.getElementById(`proj-slot-${i}`);
+            if (prev.value === 'none') {
+                curr.value = 'none';
+                curr.disabled = true;
+            } else {
+                curr.disabled = false;
+            }
         }
 
         renderProjectionSqlPreview();
@@ -135,7 +127,7 @@ function createProjectionFeature() {
 
     return {
         init() {
-            [1, 2, 3].forEach(i => {
+            [1, 2, 3, 4, 5, 6].forEach(i => {
                 document.getElementById(`proj-slot-${i}`).addEventListener('change', () => {
                     updateSlotOptions();
                     clearProjectionMessage();
