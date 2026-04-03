@@ -223,10 +223,6 @@ function buildSetAssignment(item) {
     return `${item.column} = '${String(item.value).replace(/'/g, "''")}'`;
 }
 
-function buildWhereCondition(column, value) {
-    return `${column} = '${String(value).replace(/'/g, "''")}'`;
-}
-
 // Note that Oracle does not support ON UPDATE (e.g., for ON UPDATE CASCADE).
 // We know that foreign keys should be updated.
 async function updateGroupEvent(withOracleDB, sqlQuery) {
@@ -238,10 +234,10 @@ async function updateGroupEvent(withOracleDB, sqlQuery) {
     const { sanitizedUpdates, keyValues } = parseResult;
 
     return await withOracleDB(async (connection) => {
-        const existsSQL = `SELECT 1
-                             FROM group_events
-                            WHERE ${buildWhereCondition("group_name", keyValues.group_name)}
-                              AND ${buildWhereCondition("event_title", keyValues.event_title)}`;
+        const whereGroup = `group_name = '${String(keyValues.group_name).replace(/'/g, "''")}'`;
+        const whereTitle = `event_title = '${String(keyValues.event_title).replace(/'/g, "''")}'`;
+
+        const existsSQL = `SELECT 1 FROM group_events WHERE ${whereGroup} AND ${whereTitle}`;
         const existsResult = await connection.execute(existsSQL);
 
         if (existsResult.rows.length === 0) {
@@ -253,10 +249,7 @@ async function updateGroupEvent(withOracleDB, sqlQuery) {
 
         const setAssignments = sanitizedUpdates.map(buildSetAssignment);
 
-        const updateSQL = `UPDATE group_events
-                              SET ${setAssignments.join(", ")}
-                            WHERE ${buildWhereCondition("group_name", keyValues.group_name)}
-                              AND ${buildWhereCondition("event_title", keyValues.event_title)}`;
+                const updateSQL = `UPDATE group_events SET ${setAssignments.join(", ")} WHERE ${whereGroup} AND ${whereTitle}`;
 
         try {
             await connection.execute(updateSQL, [], { autoCommit: true });
