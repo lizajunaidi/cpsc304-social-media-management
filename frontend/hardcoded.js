@@ -5,7 +5,7 @@
   *  - Aggregation with Group By        -> Category              -> Groups
   *  - Aggregation with Having          -> Photos with Filters   -> Post (Photos)
   *  - Nested Aggregation with Group By -> Videos with Songs     -> Post (Videos)
-  *  - Division                         -> Category with color   -> Cateogory
+  *  - Division                         -> Profiles with Follows -> Profile (Users)
   */
 
 // Number of groups in each category
