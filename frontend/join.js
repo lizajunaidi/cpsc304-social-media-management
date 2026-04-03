@@ -2,7 +2,14 @@ function createJoinFeature() {
 
     // build the join query (get all group information to return all groups that are in the provided category)
     function buildJoinQuery(categoryName) {
-        return `SELECT g.name AS group_name, g.privacy_setting, g.creation_date, g.member_count, c.name AS category, c.colour, c.icon FROM groups_r1 g JOIN category c ON g.category_name = c.name WHERE c.name = '${categoryName.replace(/'/g, "''")}'`;
+        const safeName = categoryName.replace(/'/g, "''");
+        return `
+            SELECT g.name AS group_name, g.privacy_setting, g.creation_date,
+                   g.member_count, c.name AS category, c.colour, c.icon
+            FROM groups_r1 g
+            JOIN category c ON g.category_name = c.name
+            WHERE LOWER(c.name) = LOWER('${safeName}')
+        `;
     }
 
     // clear result message
