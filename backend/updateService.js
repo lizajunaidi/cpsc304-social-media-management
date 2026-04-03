@@ -1,49 +1,68 @@
 function splitByCommaOutsideQuotes(input) {
-    const tokens = [];
-    let current = "";
-    let inQuote = false;
-
-    for (let i = 0; i < input.length; i++) {
-        const ch = input[i];
-        const next = input[i + 1];
-
-        if (ch === "'" && inQuote && next === "'") {
-            current += "''";
-            i += 1;
-            continue;
-        }
-
-        if (ch === "'") {
-            inQuote = !inQuote;
-            current += ch;
-            continue;
-        }
-
-        if (ch === "," && !inQuote) {
-            tokens.push(current.trim());
-            current = "";
-            continue;
-        }
-
-        current += ch;
-    }
-
-    if (current.trim().length > 0) {
-        tokens.push(current.trim());
-    }
-
-    return tokens;
+    return input
+        .split(/,(?=(?:[^']*'[^']*')*[^']*$)/)
+        .map(part => part.trim())
+        .filter(Boolean);
 }
 
-function parseQuotedString(rawValue, fieldName) {
-    if (!/^'(?:''|[^'])*'$/.test(rawValue)) {
+function sanitizeValue(rawValue, type, fieldName) {
+    if (type === "number") {
+        if (!/^\d+$/.test(rawValue)) {
+            return {
+                success: false,
+                message: `The '${fieldName}' value must be an integer.`
+            };
+        }
+
+        const parsedNumber = Number(rawValue);
+        if (!Number.isInteger(parsedNumber)) {
+            return {
+                success: false,
+                message: `The '${fieldName}' value must be an integer.`
+            };
+        }
+
+        return {
+            success: true,
+            value: parsedNumber
+        };
+    }
+
+    if (type === "date") {
+        const dateLiteralMatch = rawValue.match(/^date\s*'([0-9]{4}-[0-9]{2}-[0-9]{2})'$/i);
+        if (dateLiteralMatch) {
+            return { success: true, value: dateLiteralMatch[1] };
+        }
+
+        if (!(rawValue.startsWith("'") && rawValue.endsWith("'"))) {
+            return {
+                success: false,
+                message: "event_date must be DATE 'YYYY-MM-DD' or a quoted YYYY-MM-DD string."
+            };
+        }
+
+        const textValue = rawValue.slice(1, -1).trim();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(textValue)) {
+            return {
+                success: false,
+                message: "event_date must be in YYYY-MM-DD format."
+            };
+        }
+
+        return {
+            success: true,
+            value: textValue
+        };
+    }
+
+    if (!(rawValue.startsWith("'") && rawValue.endsWith("'"))) {
         return {
             success: false,
             message: `Value for '${fieldName}' must be a quoted string.`
         };
     }
 
-    const textValue = rawValue.slice(1, -1).replace(/''/g, "'").trim();
+    const textValue = rawValue.slice(1, -1).trim();
     if (textValue.length === 0) {
         return {
             success: false,
@@ -54,52 +73,6 @@ function parseQuotedString(rawValue, fieldName) {
     return {
         success: true,
         value: textValue
-    };
-}
-
-function parseDateValue(rawValue) {
-    const dateLiteralMatch = rawValue.match(/^date\s*'([0-9]{4}-[0-9]{2}-[0-9]{2})'$/i);
-    if (dateLiteralMatch) {
-        return { success: true, value: dateLiteralMatch[1] };
-    }
-
-    const quotedResult = parseQuotedString(rawValue, "event_date");
-    if (!quotedResult.success) {
-        return {
-            success: false,
-            message: "event_date must be DATE 'YYYY-MM-DD' or a quoted YYYY-MM-DD string."
-        };
-    }
-
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(quotedResult.value)) {
-        return {
-            success: false,
-            message: "event_date must be in YYYY-MM-DD format."
-        };
-    }
-
-    return { success: true, value: quotedResult.value };
-}
-
-function parseNumericHour(rawValue, fieldName) {
-    if (!/^\d+$/.test(rawValue)) {
-        return {
-            success: false,
-            message: `The '${fieldName}' value must be an integer.`
-        };
-    }
-
-    const parsedNumber = Number(rawValue);
-    if (!Number.isInteger(parsedNumber)) {
-        return {
-            success: false,
-            message: `The '${fieldName}' value must be an integer.`
-        };
-    }
-
-    return {
-        success: true,
-        value: parsedNumber
     };
 }
 
@@ -133,7 +106,7 @@ function parseWhereClause(whereClauseRaw) {
             };
         }
 
-        const parsed = parseQuotedString(rawValue, column);
+        const parsed = sanitizeValue(rawValue, "string", column);
         if (!parsed.success) {
             return parsed;
         }
@@ -182,17 +155,24 @@ function parseUpdateQuery(sqlQuery) {
     const seenColumns = new Set();
     const sanitizedUpdates = [];
 
-    for (const updateToken of updates) {
-        const tokenMatch = updateToken.match(/^([a-z_]+)\s*=\s*(.+)$/i);
-        if (!tokenMatch) {
+    for (const updatePart of updates) {
+        const assignmentParts = updatePart.split("=");
+        if (assignmentParts.length < 2) {
             return {
                 success: false,
                 message: "SET clause must use the format column = value."
             };
         }
 
-        const column = tokenMatch[1].toLowerCase();
-        const rawValue = tokenMatch[2].trim();
+        const column = assignmentParts[0].trim().toLowerCase();
+        const rawValue = assignmentParts.slice(1).join("=").trim();
+
+        if (!column || !rawValue) {
+            return {
+                success: false,
+                message: "SET clause must use the format column = value."
+            };
+        }
 
         if (!allowedNonPrimaryColumns.includes(column)) {
             return {
@@ -210,32 +190,13 @@ function parseUpdateQuery(sqlQuery) {
 
         seenColumns.add(column);
 
-        if (column === "event_date") {
-            const parsedDate = parseDateValue(rawValue);
-            if (!parsedDate.success) {
-                return parsedDate;
-            }
-
-            sanitizedUpdates.push({ column, value: parsedDate.value, type: "date" });
-            continue;
+        const valueType = column === "event_date" ? "date" : (column === "start_time" || column === "end_time" ? "number" : "string");
+        const valueResult = sanitizeValue(rawValue, valueType, column);
+        if (!valueResult.success) {
+            return valueResult;
         }
 
-        if (column === "start_time" || column === "end_time") {
-            const parsedNumber = parseNumericHour(rawValue, column);
-            if (!parsedNumber.success) {
-                return parsedNumber;
-            }
-
-            sanitizedUpdates.push({ column, value: parsedNumber.value, type: "number" });
-            continue;
-        }
-
-        const parsedLocation = parseQuotedString(rawValue, column);
-        if (!parsedLocation.success) {
-            return parsedLocation;
-        }
-
-        sanitizedUpdates.push({ column, value: parsedLocation.value, type: "string" });
+        sanitizedUpdates.push({ column, value: valueResult.value, type: valueType });
     }
 
     const whereResult = parseWhereClause(whereClause);
@@ -250,7 +211,19 @@ function parseUpdateQuery(sqlQuery) {
     };
 }
 
-// Note that Oracle does not support ON UPDATE (e.g., for ON UPDATE CASCADE). 
+function buildSetAssignment(item) {
+    if (item.type === "date") {
+        return `${item.column} = TO_DATE('${String(item.value).replace(/'/g, "''")}', 'YYYY-MM-DD')`;
+    }
+
+    if (item.type === "number") {
+        return `${item.column} = ${item.value}`;
+    }
+
+    return `${item.column} = '${String(item.value).replace(/'/g, "''")}'`;
+}
+
+// Note that Oracle does not support ON UPDATE (e.g., for ON UPDATE CASCADE).
 // We know that foreign keys should be updated.
 async function updateGroupEvent(withOracleDB, sqlQuery) {
     const parseResult = parseUpdateQuery(sqlQuery);
@@ -261,16 +234,11 @@ async function updateGroupEvent(withOracleDB, sqlQuery) {
     const { sanitizedUpdates, keyValues } = parseResult;
 
     return await withOracleDB(async (connection) => {
-        const existsResult = await connection.execute(
-            `SELECT 1
-               FROM group_events
-              WHERE group_name = :groupName
-                AND event_title = :eventTitle`,
-            {
-                groupName: keyValues.group_name,
-                eventTitle: keyValues.event_title
-            }
-        );
+        const whereGroup = `group_name = '${String(keyValues.group_name).replace(/'/g, "''")}'`;
+        const whereTitle = `event_title = '${String(keyValues.event_title).replace(/'/g, "''")}'`;
+
+        const existsSQL = `SELECT 1 FROM group_events WHERE ${whereGroup} AND ${whereTitle}`;
+        const existsResult = await connection.execute(existsSQL);
 
         if (existsResult.rows.length === 0) {
             return {
@@ -279,29 +247,12 @@ async function updateGroupEvent(withOracleDB, sqlQuery) {
             };
         }
 
-        const binds = {
-            groupName: keyValues.group_name,
-            eventTitle: keyValues.event_title
-        };
+        const setAssignments = sanitizedUpdates.map(buildSetAssignment);
 
-        const setAssignments = sanitizedUpdates.map((item, index) => {
-            const bindKey = `setVal${index + 1}`;
-            binds[bindKey] = item.value;
-
-            if (item.type === "date") {
-                return `${item.column} = TO_DATE(:${bindKey}, 'YYYY-MM-DD')`;
-            }
-
-            return `${item.column} = :${bindKey}`;
-        });
-
-        const updateSQL = `UPDATE group_events
-                              SET ${setAssignments.join(", ")}
-                            WHERE group_name = :groupName
-                              AND event_title = :eventTitle`;
+                const updateSQL = `UPDATE group_events SET ${setAssignments.join(", ")} WHERE ${whereGroup} AND ${whereTitle}`;
 
         try {
-            await connection.execute(updateSQL, binds, { autoCommit: true });
+            await connection.execute(updateSQL, [], { autoCommit: true });
             return {
                 success: true,
                 message: "Group event updated successfully."

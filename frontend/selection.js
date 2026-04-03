@@ -7,35 +7,9 @@ function createReportSelectionFeature() {
         messageElem.className = '';
     }
 
-    function allowedOperatorsForColumn(column) {
-        if (column === 'report_id' || column === 'incident_date') {
-            return ['=', '<', '<=', '>', '>='];
-        }
-
-        return ['='];
-    }
-
-    function renderOperatorOptions(column) {
-        const operatorElem = document.getElementById('reportOperatorSelect');
-        const options = allowedOperatorsForColumn(column);
-        const currentValue = operatorElem.value;
-
-        operatorElem.innerHTML = '';
-        options.forEach((operator) => {
-            const option = document.createElement('option');
-            option.value = operator;
-            option.textContent = operator;
-            operatorElem.appendChild(option);
-        });
-
-        if (options.includes(currentValue)) {
-            operatorElem.value = currentValue;
-        }
-    }
-
     function formatClausePreview(clause, index) {
         const prefix = index === 0 ? '' : `${clause.connector} `;
-        return `${prefix}${clause.column} ${clause.operator} ${clause.previewValue}`;
+        return `${prefix}${clause.column} = ${clause.previewValue}`;
     }
 
     function renderClauseList() {
@@ -72,11 +46,11 @@ function createReportSelectionFeature() {
         let whereClause = '';
         clauses.forEach((clause, index) => {
             if (index === 0) {
-                whereClause += `${clause.column} ${clause.operator} ${clause.sqlValue}`;
+                whereClause += `${clause.column} = ${clause.sqlValue}`;
                 return;
             }
 
-            whereClause += ` ${clause.connector} ${clause.column} ${clause.operator} ${clause.sqlValue}`;
+            whereClause += ` ${clause.connector} ${clause.column} = ${clause.sqlValue}`;
         });
 
         return `SELECT * FROM report_r1 WHERE ${whereClause};`;
@@ -115,12 +89,10 @@ function createReportSelectionFeature() {
 
     function parseClauseInput() {
         const columnElem = document.getElementById('reportColumnSelect');
-        const operatorElem = document.getElementById('reportOperatorSelect');
         const valueElem = document.getElementById('reportValueInput');
         const connectorElem = document.getElementById('reportConnectorSelect');
 
         const column = columnElem.value;
-        const operator = operatorElem.value;
         const rawValue = valueElem.value.trim();
         const connector = connectorElem.value;
 
@@ -143,7 +115,6 @@ function createReportSelectionFeature() {
                 success: true,
                 clause: {
                     column,
-                    operator,
                     connector,
                     previewValue: rawValue,
                     sqlValue: rawValue
@@ -163,7 +134,6 @@ function createReportSelectionFeature() {
                 success: true,
                 clause: {
                     column,
-                    operator,
                     connector,
                     previewValue: `DATE '${rawValue}'`,
                     sqlValue: `DATE '${rawValue}'`
@@ -176,7 +146,6 @@ function createReportSelectionFeature() {
             success: true,
             clause: {
                 column,
-                operator,
                 connector,
                 previewValue: `'${rawValue}'`,
                 sqlValue: `'${escapedValue}'`
@@ -263,16 +232,12 @@ function createReportSelectionFeature() {
     return {
         init() {
             const columnElem = document.getElementById('reportColumnSelect');
-            columnElem.addEventListener('change', () => {
-                renderOperatorOptions(columnElem.value);
-                clearSelectionMessage();
-            });
+            columnElem.addEventListener('change', clearSelectionMessage);
 
             document.getElementById('addReportClauseBtn').addEventListener('click', addClause);
             document.getElementById('runReportSelectionBtn').addEventListener('click', runSelection);
             document.getElementById('clearReportClausesBtn').addEventListener('click', clearClauses);
 
-            renderOperatorOptions(columnElem.value);
             renderClauseList();
             loadInitialReports();
         }
