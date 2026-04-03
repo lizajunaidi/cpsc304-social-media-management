@@ -1,141 +1,46 @@
-function tokenizeWhereClause(whereClause) {
-	const tokens = [];
-	let i = 0;
-
-	while (i < whereClause.length) {
-		const ch = whereClause[i];
-
-		if (/\s/.test(ch)) {
-			i += 1;
-			continue;
-		}
-
-		if (ch === "'") {
-			let token = "'";
-			i += 1;
-
-			while (i < whereClause.length) {
-				const current = whereClause[i];
-				const next = whereClause[i + 1];
-
-				if (current === "'" && next === "'") {
-					token += "''";
-					i += 2;
-					continue;
-				}
-
-				token += current;
-				i += 1;
-
-				if (current === "'") {
-					break;
-				}
-			}
-
-			if (!token.endsWith("'")) {
-				return {
-					success: false,
-					message: "Malformed string literal in WHERE clause."
-				};
-			}
-
-			tokens.push(token);
-			continue;
-		}
-
-		if (ch === "<" || ch === ">" || ch === "=") {
-			const next = whereClause[i + 1];
-			if ((ch === "<" || ch === ">") && next === "=") {
-				tokens.push(ch + "=");
-				i += 2;
-				continue;
-			}
-
-			tokens.push(ch);
-			i += 1;
-			continue;
-		}
-
-		let token = "";
-		while (i < whereClause.length) {
-			const current = whereClause[i];
-			if (/\s/.test(current) || current === "<" || current === ">" || current === "=") {
-				break;
-			}
-
-			token += current;
-			i += 1;
-		}
-
-		tokens.push(token);
-	}
-
-	return {
-		success: true,
-		tokens
-	};
-}
-
-function parseConditionTokens(tokens) {
-	if (tokens.length === 0) {
-		return {
-			success: true,
-			conditions: [],
-			connectors: []
-		};
-	}
-
+function parseWhereClause(whereClause) {
 	const conditions = [];
 	const connectors = [];
-	let i = 0;
+	const conditionPattern = /\s*([a-z_]+)\s*=\s*(date\s+'(?:''|[^'])*'|'(?:''|[^'])*'|\d+)\s*(?:\b(AND|OR)\b)?\s*/iy;
+	let cursor = 0;
 
-	while (i < tokens.length) {
-		const column = (tokens[i] || "").toLowerCase();
-		const operator = tokens[i + 1];
-		let valueToken = tokens[i + 2];
-
-		if (!column || !operator || valueToken === undefined) {
+	while (cursor < whereClause.length) {
+		conditionPattern.lastIndex = cursor;
+		const match = conditionPattern.exec(whereClause);
+		if (!match || match.index !== cursor) {
 			return {
 				success: false,
-				message: "Each condition must follow: column operator value."
+				message: "Each condition must follow: column = value."
 			};
 		}
 
-		// Support DATE 'YYYY-MM-DD' literals as two tokens.
-		if (/^date$/i.test(valueToken)) {
-			const dateLiteral = tokens[i + 3];
-			if (!dateLiteral) {
-				return {
-					success: false,
-					message: "DATE literals must be in DATE 'YYYY-MM-DD' format."
-				};
-			}
+		conditions.push({
+			column: match[1].toLowerCase(),
+			valueToken: match[2].trim()
+		});
 
-			valueToken = `DATE ${dateLiteral}`;
-			i += 1;
-		}
+		cursor = conditionPattern.lastIndex;
+		const connector = match[3] ? match[3].toUpperCase() : null;
 
-		conditions.push({ column, operator, valueToken });
-		i += 3;
-
-		if (i < tokens.length) {
-			const connector = (tokens[i] || "").toUpperCase();
-			if (connector !== "AND" && connector !== "OR") {
-				return {
-					success: false,
-					message: "Conditions must be connected with AND or OR."
-				};
-			}
-
+		if (connector) {
 			connectors.push(connector);
-			i += 1;
+			continue;
 		}
+
+		if (whereClause.slice(cursor).trim().length > 0) {
+			return {
+				success: false,
+				message: "Conditions must be connected with AND or OR."
+			};
+		}
+
+		break;
 	}
 
-	if (connectors.length !== Math.max(conditions.length - 1, 0)) {
+	if (conditions.length === 0 || connectors.length !== conditions.length - 1) {
 		return {
 			success: false,
-			message: "Invalid connector placement in WHERE clause."
+			message: "Invalid WHERE clause format."
 		};
 	}
 
@@ -198,6 +103,47 @@ function parseDateLiteral(rawValue) {
 	};
 }
 
+function sanitizeValue(column, type, valueToken) {
+	if (type === "number") {
+		if (!/^\d+$/.test(valueToken)) {
+			return {
+				success: false,
+				message: `Value for '${column}' must be an integer.`
+			};
+		}
+
+		return {
+			success: true,
+			value: Number(valueToken),
+			type: "number"
+		};
+	}
+
+	if (type === "date") {
+		const parsedDate = parseDateLiteral(valueToken);
+		if (!parsedDate.success) {
+			return parsedDate;
+		}
+
+		return {
+			success: true,
+			value: parsedDate.value,
+			type: "date"
+		};
+	}
+
+	const parsedText = parseStringLiteral(valueToken, column);
+	if (!parsedText.success) {
+		return parsedText;
+	}
+
+	return {
+		success: true,
+		value: parsedText.value,
+		type: "string"
+	};
+}
+
 function parseSelectReportsQuery(sqlQuery) {
 	if (typeof sqlQuery !== "string" || sqlQuery.trim().length === 0) {
 		return {
@@ -223,91 +169,52 @@ function parseSelectReportsQuery(sqlQuery) {
 		};
 	}
 
-	const tokenResult = tokenizeWhereClause(whereClause);
-	if (!tokenResult.success) {
-		return tokenResult;
-	}
-
-	const conditionResult = parseConditionTokens(tokenResult.tokens);
-	if (!conditionResult.success) {
-		return conditionResult;
+	const whereParseResult = parseWhereClause(whereClause);
+	if (!whereParseResult.success) {
+		return whereParseResult;
 	}
 
 	const allowedColumns = {
-		report_id: { type: "number", operators: ["=", "<", "<=", ">", ">="] },
-		incident_date: { type: "date", operators: ["=", "<", "<=", ">", ">="] },
-		status: { type: "string", operators: ["="] },
-		topic: { type: "string", operators: ["="] },
-		profile_username: { type: "string", operators: ["="] }
+		report_id: { type: "number" },
+		incident_date: { type: "date" },
+		status: { type: "string" },
+		topic: { type: "string" },
+		profile_username: { type: "string" }
 	};
 
 	const sanitizedConditions = [];
+	const connectors = [];
 
-	for (const condition of conditionResult.conditions) {
-		const columnConfig = allowedColumns[condition.column];
+	for (let i = 0; i < whereParseResult.conditions.length; i++) {
+		const { column, valueToken } = whereParseResult.conditions[i];
+		const columnConfig = allowedColumns[column];
 		if (!columnConfig) {
 			return {
 				success: false,
-				message: `Invalid selection column '${condition.column}'.`
+				message: `Invalid selection column '${column}'.`
 			};
 		}
 
-		if (!columnConfig.operators.includes(condition.operator)) {
-			return {
-				success: false,
-				message: `Operator '${condition.operator}' is not allowed for '${condition.column}'.`
-			};
-		}
-
-		if (columnConfig.type === "number") {
-			if (!/^\d+$/.test(condition.valueToken)) {
-				return {
-					success: false,
-					message: `Value for '${condition.column}' must be an integer.`
-				};
-			}
-
-			sanitizedConditions.push({
-				column: condition.column,
-				operator: condition.operator,
-				value: Number(condition.valueToken),
-				type: "number"
-			});
-			continue;
-		}
-
-		if (columnConfig.type === "date") {
-			const parsedDate = parseDateLiteral(condition.valueToken);
-			if (!parsedDate.success) {
-				return parsedDate;
-			}
-
-			sanitizedConditions.push({
-				column: condition.column,
-				operator: condition.operator,
-				value: parsedDate.value,
-				type: "date"
-			});
-			continue;
-		}
-
-		const parsedText = parseStringLiteral(condition.valueToken, condition.column);
-		if (!parsedText.success) {
-			return parsedText;
+		const valueResult = sanitizeValue(column, columnConfig.type, valueToken);
+		if (!valueResult.success) {
+			return valueResult;
 		}
 
 		sanitizedConditions.push({
-			column: condition.column,
-			operator: condition.operator,
-			value: parsedText.value,
-			type: "string"
+			column,
+			value: valueResult.value,
+			type: valueResult.type
 		});
+	}
+
+	for (const connector of whereParseResult.connectors) {
+		connectors.push(connector);
 	}
 
 	return {
 		success: true,
 		conditions: sanitizedConditions,
-		connectors: conditionResult.connectors
+		connectors
 	};
 }
 
@@ -328,11 +235,11 @@ async function selectReports(withOracleDB, sqlQuery) {
 			binds[bindKey] = condition.value;
 
 			if (condition.type === "date") {
-				whereParts.push(`${condition.column} ${condition.operator} TO_DATE(:${bindKey}, 'YYYY-MM-DD')`);
+				whereParts.push(`${condition.column} = TO_DATE(:${bindKey}, 'YYYY-MM-DD')`);
 				return;
 			}
 
-			whereParts.push(`${condition.column} ${condition.operator} :${bindKey}`);
+			whereParts.push(`${condition.column} = :${bindKey}`);
 		});
 
 		let whereSql = "";
