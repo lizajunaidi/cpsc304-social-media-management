@@ -96,13 +96,24 @@ async function fetchTableData(sqlQuery) {
     });
 }
 
+function splitSqlStatements(sqlText) {
+    const cleanedSQL = sqlText
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .replace(/--.*$/gm, "");
+
+    return cleanedSQL
+        .split(/;(?=(?:[^']*'[^']*')*[^']*$)/g)
+        .map((stmt) => stmt.trim())
+        .filter((stmt) => stmt.length > 0);
+}
+
 async function resetSchema() {
     return await withOracleDB(async (connection) => {
         const sqlFile = fs.readFileSync(path.join(projectRoot, "database", "schema.sql"), "utf8");
 
         console.log("Starting schema reset...");
 
-        // Split by '/' to separate PL/SQL blocks from DDL
+        // Split by '/' to separate the PL/SQL drop block from the rest of the script.
         const parts = sqlFile.split("/");
 
         // Execute the PL/SQL drop block first
@@ -111,19 +122,12 @@ async function resetSchema() {
             await connection.execute(parts[0].trim());
         }
 
-        // Process remaining DDL statements - join all parts after first
+        // Process only CREATE statements from the combined schema/data file.
         const remainingSQL = parts.slice(1).join("/");
 
         if (remainingSQL.trim()) {
-            // Remove SQL comments and split by semicolon
-            const cleanedSQL = remainingSQL
-                .replace(/\/\*[\s\S]*?\*\//g, "") // Remove /* */ comments
-                .replace(/--.*$/gm, ""); // Remove -- comments
-
-            const statements = cleanedSQL
-                .split(";")
-                .map(stmt => stmt.trim())
-                .filter(stmt => stmt.length > 0);
+            const statements = splitSqlStatements(remainingSQL)
+                .filter((stmt) => /^create\s+table\b/i.test(stmt));
 
             console.log(`Executing ${statements.length} CREATE statements...`);
 
@@ -209,20 +213,12 @@ async function selectReports(sqlQuery) {
 
 async function seedData() {
     return await withOracleDB(async (connection) => {
-        const sqlFile = fs.readFileSync(path.join(projectRoot, "database", "seed.sql"), "utf8");
+        const sqlFile = fs.readFileSync(path.join(projectRoot, "database", "schema.sql"), "utf8");
 
         console.log("Starting seed data load...");
 
-        // Remove SQL comments before splitting into statements.
-        const cleanedSQL = sqlFile
-            .replace(/\/\*[\s\S]*?\*\//g, "")
-            .replace(/--.*$/gm, "");
-
-        // Split on semicolons that are outside single-quoted strings.
-        const statements = cleanedSQL
-            .split(/;(?=(?:[^']*'[^']*')*[^']*$)/g)
-            .map((stmt) => stmt.trim())
-            .filter((stmt) => stmt.length > 0 && !/^commit$/i.test(stmt));
+        const statements = splitSqlStatements(sqlFile)
+            .filter((stmt) => /^insert\s+into\b/i.test(stmt));
 
         console.log(`Executing ${statements.length} seed statements...`);
 
@@ -249,14 +245,14 @@ async function deletePhoto(sqlQuery) {
     if (typeof sqlQuery !== "string" || sqlQuery.trim().length === 0) {
         return { success: false, message: "Provide a non-empty DELETE query." };
     }
-    
+
     const trimmed = sqlQuery.trim();
     // ensure only properly formatted delete query can be sent
     const anyMatch = trimmed.match(/^DELETE FROM photos_r1 WHERE post_id = (.+?);?$/i);
     if (!anyMatch) {
         return { success: false, message: "Invalid DELETE query format." };
     }
-    
+
     // ensure postID is a postive integer
     const postId = parseInt(anyMatch[1], 10);
     if (!Number.isInteger(postId) || postId <= 0 || String(postId) !== anyMatch[1].trim()) {

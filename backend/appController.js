@@ -62,7 +62,7 @@ apiRouter.post("/table-data", async (req, res) => {
 
 // Reset schema - runs database/schema.sql
 apiRouter.post("/reset-schema", async (req, res) => {
-    // Call appService to run schema.sql
+    // Call appService to run the combined schema.sql script
     const resetResult = await appService.resetSchema();
     if (resetResult) {
         res.json({ success: true });
@@ -127,7 +127,7 @@ apiRouter.post("/select-reports", async (req, res) => {
 
     try {
         const result = await appService.selectReports(sqlQuery);
-              if (result.success) {
+        if (result.success) {
             res.json(result);
         } else {
             res.status(400).json(result);
@@ -140,9 +140,9 @@ apiRouter.post("/select-reports", async (req, res) => {
     }
 });
 
-// Seed data - runs database/seed.sql
+// Seed data - runs database/schema.sql
 apiRouter.post("/seed-data", async (req, res) => {
-    // Call appService to run seed.sql
+    // Call appService to run the insert section of schema.sql
     const seedResult = await appService.seedData();
     if (seedResult) {
         res.json({ success: true });
