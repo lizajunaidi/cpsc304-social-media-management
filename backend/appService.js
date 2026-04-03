@@ -241,7 +241,7 @@ async function seedData() {
 
 // Deletes a photo from photos_r1 after validating the delete query and post_id
 async function deletePhoto(sqlQuery) {
-    // input sanitization for delete
+    // input sanitization for delete starts here
     if (typeof sqlQuery !== "string" || sqlQuery.trim().length === 0) {
         return { success: false, message: "Provide a non-empty DELETE query." };
     }
