@@ -2,6 +2,7 @@ function createProjectionFeature() {
 
     const allColumns = ['post_id', 'fps', 'quality', 'length', 'song_artist', 'song_title'];
 
+    // build projection query, selecting the provided columns in the order selected
     function buildProjectionQuery() {
         const selected = getSelectedColumns();
         if (selected.length === 0) return '';
@@ -17,17 +18,20 @@ function createProjectionFeature() {
         return cols;
     }
 
+    // clear result message
     function clearProjectionMessage() {
         const messageElem = document.getElementById('projectionResultMsg');
         messageElem.textContent = '';
         messageElem.className = '';
     }
 
+    // clear projection table
     function clearProjectionTable() {
         document.querySelector('#projectionTable thead tr').innerHTML = '';
         document.querySelector('#projectionTable tbody').innerHTML = '';
     }
 
+    // collect currently selected slots, disable options that have been picked, and ensure ordered filling
     function updateSlotOptions() {
         const selected = [];
         [1, 2, 3, 4, 5, 6].forEach(i => {
@@ -57,6 +61,7 @@ function createProjectionFeature() {
         }
     }
 
+    // run the projection query and display selected columns
     async function runProjection() {
         const messageElem = document.getElementById('projectionResultMsg');
         messageElem.className = '';
@@ -132,6 +137,7 @@ function createProjectionFeature() {
     };
 }
 
+// inialize projection feature
 function initProjectionFeature() {
     const feature = createProjectionFeature();
     feature.init();

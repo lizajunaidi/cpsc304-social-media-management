@@ -9,7 +9,7 @@ const { selectReports: runSelectReports } = require("./selectionService");
 const projectRoot = path.resolve(__dirname, "..");
 const envVariables = loadEnvFile(path.join(projectRoot, ".env"));
 
-// Database configuration setup. Ensure your .env file has the required database credentials.
+// Database configuration setup. Ensure .env file has the required database credentials.
 const dbConfig = {
     user: envVariables.ORACLE_USER,
     password: envVariables.ORACLE_PASS,
@@ -243,7 +243,7 @@ async function seedData() {
     });
 }
 
-// executes deletion query
+// Deletes a photo from photos_r1 after validating the delete query and post_id
 async function deletePhoto(sqlQuery) {
     // input sanitization for delete
     if (typeof sqlQuery !== "string" || sqlQuery.trim().length === 0) {
@@ -251,11 +251,13 @@ async function deletePhoto(sqlQuery) {
     }
     
     const trimmed = sqlQuery.trim();
+    // ensure only properly formatted delete query can be sent
     const anyMatch = trimmed.match(/^DELETE FROM photos_r1 WHERE post_id = (.+?);?$/i);
     if (!anyMatch) {
         return { success: false, message: "Invalid DELETE query format." };
     }
     
+    // ensure postID is a postive integer
     const postId = parseInt(anyMatch[1], 10);
     if (!Number.isInteger(postId) || postId <= 0 || String(postId) !== anyMatch[1].trim()) {
         return { success: false, message: "Post ID must be a positive integer." };

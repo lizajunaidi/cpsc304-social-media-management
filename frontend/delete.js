@@ -1,6 +1,6 @@
 function createDeleteFeature() {
 
-    // fetch photos table
+    // Fetch photos table from server and populate the table
     async function fetchPhotosRelationTable() {
         const headerElem = document.getElementById('deleteVideoHeader');
         const bodyElem = document.getElementById('deleteVideoBody');
@@ -45,7 +45,7 @@ function createDeleteFeature() {
     }
 
 
-    // fetch filters table
+    // Fetch filters table from server and populate the filters table
     async function fetchFiltersRelationTable() {
         const response = await fetch('/api/table-data', {
             method: 'POST',
@@ -92,13 +92,14 @@ function createDeleteFeature() {
         return `DELETE FROM photos_r1 WHERE post_id = ${postId};`;
     }
 
+    // clear any old message text to reset feedback for delete
     function clearDeleteMessage() {
         const messageElem = document.getElementById('deleteMsg');
         messageElem.textContent = '';
         messageElem.className = '';
     }
 
-    // call delete endpoint here
+    // send delete request to server for the provided postId and update the photos and filters tables
     async function deleteVideo() {
         const inputElem = document.getElementById('deletePostIdInput');
         const messageElem = document.getElementById('deleteMsg');
@@ -130,6 +131,7 @@ function createDeleteFeature() {
     }
 
     return {
+        // set up event listeners and populate tables
         init() {
             document.getElementById('deletePostIdInput').addEventListener('input', clearDeleteMessage);
             document.getElementById('deleteBtn').addEventListener('click', deleteVideo);

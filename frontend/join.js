@@ -1,20 +1,24 @@
 function createJoinFeature() {
 
+    // build the join query (get all group information to return all groups that are in the provided category)
     function buildJoinQuery(categoryName) {
         return `SELECT g.name AS group_name, g.privacy_setting, g.creation_date, g.member_count, c.name AS category, c.colour, c.icon FROM groups_r1 g JOIN category c ON g.category_name = c.name WHERE c.name = '${categoryName.replace(/'/g, "''")}'`;
     }
 
+    // clear result message
     function clearJoinMessage() {
         const messageElem = document.getElementById('joinResultMsg');
         messageElem.textContent = '';
         messageElem.className = '';
     }
 
+    // clear join table
     function clearJoinTable() {
         document.querySelector('#joinTable thead tr').innerHTML = '';
         document.querySelector('#joinTable tbody').innerHTML = '';
     }
 
+    // run join query based on provided category name and display the result table
     async function runJoin() {
         const inputElem = document.getElementById('joinUsernameInput');
         const messageElem = document.getElementById('joinResultMsg');
@@ -85,6 +89,7 @@ function createJoinFeature() {
     };
 }
 
+// create and initialize join feature
 function initJoinFeature() {
     const feature = createJoinFeature();
     feature.init();

@@ -29,11 +29,6 @@ function sanitizeQuery(rawQuery) {
     return query;
 }
 
-// --------------------------------------------------
-// API endpoints
-// Modify or extend these routes based on your project's needs.
-// --------------------------------------------------
-
 // Test Oracle DB connection
 apiRouter.get("/check-db-connection", async (req, res) => {
     const isConnect = await appService.testOracleConnection();
@@ -156,6 +151,7 @@ apiRouter.post("/seed-data", async (req, res) => {
     }
 });
 
+// Delete a photo tuple
 apiRouter.post("/delete", async (req, res) => {
     const { sqlQuery } = req.body;
 
@@ -174,7 +170,7 @@ apiRouter.post("/delete", async (req, res) => {
     }
 });
 
-// Fetch PHOTOS relation data for delete section
+// Fetch photos_r1 relation data for delete section
 apiRouter.get("/photos-data", async (req, res) => {
     const result = await appService.fetchPhotosData();
     res.json(result);
