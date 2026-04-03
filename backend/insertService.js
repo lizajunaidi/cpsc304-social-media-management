@@ -1,38 +1,31 @@
-function splitByCommaOutsideQuotes(input) {
-    const tokens = [];
-    let current = "";
-    let inQuote = false;
+function toSqlLiteral(value) {
+    return `'${String(value).replace(/'/g, "''")}'`;
+}
 
-    for (let i = 0; i < input.length; i++) {
-        const ch = input[i];
-        const next = input[i + 1];
-
-        if (ch === "'" && inQuote && next === "'") {
-            current += "''";
-            i += 1;
-            continue;
+function sanitizeInsertValue(column, rawValue, type) {
+    if (type === "number") {
+        if (!/^\d+$/.test(rawValue)) {
+            return { success: false, message: "The 'id' value must be a positive integer." };
         }
 
-        if (ch === "'") {
-            inQuote = !inQuote;
-            current += ch;
-            continue;
+        const parsedId = Number(rawValue);
+        if (!Number.isInteger(parsedId) || parsedId <= 0) {
+            return { success: false, message: "The 'id' value must be a positive integer." };
         }
 
-        if (ch === "," && !inQuote) {
-            tokens.push(current.trim());
-            current = "";
-            continue;
-        }
-
-        current += ch;
+        return { success: true, value: parsedId };
     }
 
-    if (current.trim().length > 0) {
-        tokens.push(current.trim());
+    if (!(rawValue.startsWith("'") && rawValue.endsWith("'"))) {
+        return { success: false, message: `Value for '${column}' must be a quoted string.` };
     }
 
-    return tokens;
+    const textValue = rawValue.slice(1, -1).trim();
+    if (textValue.length === 0) {
+        return { success: false, message: `Value for '${column}' cannot be empty.` };
+    }
+
+    return { success: true, value: textValue };
 }
 
 function parseInsertQuery(sqlQuery) {
@@ -48,8 +41,14 @@ function parseInsertQuery(sqlQuery) {
         };
     }
 
-    const columns = splitByCommaOutsideQuotes(match[1]).map(col => col.toLowerCase());
-    const values = splitByCommaOutsideQuotes(match[2]);
+    const columns = match[1]
+        .split(/,(?=(?:[^']*'[^']*')*[^']*$)/)
+        .map(col => col.trim().toLowerCase())
+        .filter(Boolean);
+    const values = match[2]
+        .split(/,(?=(?:[^']*'[^']*')*[^']*$)/)
+        .map(value => value.trim())
+        .filter(Boolean);
 
     if (columns.length === 0 || values.length === 0 || columns.length !== values.length) {
         return { success: false, message: "Column and value counts must match." };
@@ -57,6 +56,13 @@ function parseInsertQuery(sqlQuery) {
 
     const allowedColumns = ["id", "caption", "hashtag", "location", "profile_username"];
     const requiredColumns = ["id", "profile_username"];
+    const columnTypes = {
+        id: "number",
+        caption: "string",
+        hashtag: "string",
+        location: "string",
+        profile_username: "string"
+    };
     const seen = new Set();
     const sanitizedFields = [];
 
@@ -74,29 +80,12 @@ function parseInsertQuery(sqlQuery) {
 
         seen.add(column);
 
-        if (column === "id") {
-            if (!/^\d+$/.test(rawValue)) {
-                return { success: false, message: "The 'id' value must be a positive integer." };
-            }
-
-            const parsedId = Number(rawValue);
-            if (!Number.isInteger(parsedId) || parsedId <= 0) {
-                return { success: false, message: "The 'id' value must be a positive integer." };
-            }
-
-            sanitizedFields.push({ column, value: parsedId });
-        } else {
-            if (!/^'(?:''|[^'])*'$/.test(rawValue)) {
-                return { success: false, message: `Value for '${column}' must be a quoted string.` };
-            }
-
-            const textValue = rawValue.slice(1, -1).replace(/''/g, "'").trim();
-            if (textValue.length === 0) {
-                return { success: false, message: `Value for '${column}' cannot be empty.` };
-            }
-
-            sanitizedFields.push({ column, value: textValue });
+        const valueResult = sanitizeInsertValue(column, rawValue, columnTypes[column]);
+        if (!valueResult.success) {
+            return valueResult;
         }
+
+        sanitizedFields.push({ column, value: valueResult.value });
     }
 
     for (const requiredColumn of requiredColumns) {
@@ -118,10 +107,8 @@ async function insert(withOracleDB, sqlQuery) {
 
     return await withOracleDB(async (connection) => {
         const profileEntry = sanitizedFields.find(item => item.column === "profile_username");
-        const profileCheck = await connection.execute(
-            "SELECT 1 FROM profiles WHERE username = :username",
-            { username: profileEntry.value }
-        );
+        const profileCheckSQL = `SELECT 1 FROM profiles WHERE username = ${toSqlLiteral(profileEntry.value)}`;
+        const profileCheck = await connection.execute(profileCheckSQL);
 
         if (profileCheck.rows.length === 0) {
             return {
@@ -131,18 +118,18 @@ async function insert(withOracleDB, sqlQuery) {
         }
 
         const columns = sanitizedFields.map(item => item.column);
-        const bindNames = columns.map((_, index) => `:v${index + 1}`);
-        const binds = {};
+        const values = sanitizedFields.map(item => {
+            if (item.column === "id") {
+                return item.value;
+            }
 
-        sanitizedFields.forEach((item, index) => {
-            const bindKey = `v${index + 1}`;
-            binds[bindKey] = item.value;
+            return toSqlLiteral(item.value);
         });
 
-        const insertSQL = `INSERT INTO posts (${columns.join(", ")}) VALUES (${bindNames.join(", ")})`;
+        const insertSQL = `INSERT INTO posts (${columns.join(", ")}) VALUES (${values.join(", ")})`;
 
         try {
-            await connection.execute(insertSQL, binds, { autoCommit: true });
+            await connection.execute(insertSQL, [], { autoCommit: true });
             return {
                 success: true,
                 message: "Post inserted successfully."

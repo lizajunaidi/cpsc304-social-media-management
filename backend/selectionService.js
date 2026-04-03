@@ -1,105 +1,45 @@
 function parseWhereClause(whereClause) {
-	const conditions = [];
-	const connectors = [];
-	const conditionPattern = /\s*([a-z_]+)\s*=\s*(date\s+'(?:''|[^'])*'|'(?:''|[^'])*'|\d+)\s*(?:\b(AND|OR)\b)?\s*/iy;
-	let cursor = 0;
+	const connectors = (whereClause.match(/\b(?:and|or)\b/gi) || []).map(item => item.toUpperCase());
+	const parts = whereClause
+		.split(/\b(?:and|or)\b/i)
+		.map(item => item.trim())
+		.filter(Boolean);
 
-	while (cursor < whereClause.length) {
-		conditionPattern.lastIndex = cursor;
-		const match = conditionPattern.exec(whereClause);
-		if (!match || match.index !== cursor) {
-			return {
-				success: false,
-				message: "Each condition must follow: column = value."
-			};
-		}
-
-		conditions.push({
-			column: match[1].toLowerCase(),
-			valueToken: match[2].trim()
-		});
-
-		cursor = conditionPattern.lastIndex;
-		const connector = match[3] ? match[3].toUpperCase() : null;
-
-		if (connector) {
-			connectors.push(connector);
-			continue;
-		}
-
-		if (whereClause.slice(cursor).trim().length > 0) {
-			return {
-				success: false,
-				message: "Conditions must be connected with AND or OR."
-			};
-		}
-
-		break;
-	}
-
-	if (conditions.length === 0 || connectors.length !== conditions.length - 1) {
+	if (parts.length === 0 || connectors.length !== parts.length - 1) {
 		return {
 			success: false,
 			message: "Invalid WHERE clause format."
 		};
 	}
 
+	const conditions = [];
+
+	for (const part of parts) {
+		const equalIndex = part.indexOf("=");
+		if (equalIndex === -1) {
+			return {
+				success: false,
+				message: "Each condition must follow: column = value."
+			};
+		}
+
+		const column = part.slice(0, equalIndex).trim().toLowerCase();
+		const valueToken = part.slice(equalIndex + 1).trim();
+
+		if (!column || !valueToken) {
+			return {
+				success: false,
+				message: "Each condition must follow: column = value."
+			};
+		}
+
+		conditions.push({ column, valueToken });
+	}
+
 	return {
 		success: true,
 		conditions,
 		connectors
-	};
-}
-
-function parseStringLiteral(rawValue, columnName) {
-	if (!/^'(?:''|[^'])*'$/.test(rawValue)) {
-		return {
-			success: false,
-			message: `Value for '${columnName}' must be a quoted string.`
-		};
-	}
-
-	const parsed = rawValue.slice(1, -1).replace(/''/g, "'").trim();
-	if (parsed.length === 0) {
-		return {
-			success: false,
-			message: `Value for '${columnName}' cannot be empty.`
-		};
-	}
-
-	return {
-		success: true,
-		value: parsed
-	};
-}
-
-function parseDateLiteral(rawValue) {
-	const dateMatch = rawValue.match(/^date\s+'([0-9]{4}-[0-9]{2}-[0-9]{2})'$/i);
-	if (dateMatch) {
-		return {
-			success: true,
-			value: dateMatch[1]
-		};
-	}
-
-	const quoted = parseStringLiteral(rawValue, "incident_date");
-	if (!quoted.success) {
-		return {
-			success: false,
-			message: "incident_date must be DATE 'YYYY-MM-DD' or a quoted YYYY-MM-DD string."
-		};
-	}
-
-	if (!/^\d{4}-\d{2}-\d{2}$/.test(quoted.value)) {
-		return {
-			success: false,
-			message: "incident_date must be in YYYY-MM-DD format."
-		};
-	}
-
-	return {
-		success: true,
-		value: quoted.value
 	};
 }
 
@@ -120,32 +60,53 @@ function sanitizeValue(column, type, valueToken) {
 	}
 
 	if (type === "date") {
-		const parsedDate = parseDateLiteral(valueToken);
-		if (!parsedDate.success) {
-			return parsedDate;
+		const dateLiteral = valueToken.match(/^date\s+'([0-9]{4}-[0-9]{2}-[0-9]{2})'$/i);
+		if (dateLiteral) {
+			return { success: true, value: dateLiteral[1], type: "date" };
 		}
 
+		if (!(valueToken.startsWith("'") && valueToken.endsWith("'"))) {
+			return {
+				success: false,
+				message: "incident_date must be DATE 'YYYY-MM-DD' or a quoted YYYY-MM-DD string."
+			};
+		}
+
+		const dateText = valueToken.slice(1, -1).trim();
+		if (!/^\d{4}-\d{2}-\d{2}$/.test(dateText)) {
+			return {
+				success: false,
+				message: "incident_date must be in YYYY-MM-DD format."
+			};
+		}
+
+		return { success: true, value: dateText, type: "date" };
+	}
+
+	if (!(valueToken.startsWith("'") && valueToken.endsWith("'"))) {
 		return {
-			success: true,
-			value: parsedDate.value,
-			type: "date"
+			success: false,
+			message: `Value for '${column}' must be a quoted string.`
 		};
 	}
 
-	const parsedText = parseStringLiteral(valueToken, column);
-	if (!parsedText.success) {
-		return parsedText;
+	const text = valueToken.slice(1, -1).trim();
+	if (!text) {
+		return {
+			success: false,
+			message: `Value for '${column}' cannot be empty.`
+		};
 	}
 
 	return {
 		success: true,
-		value: parsedText.value,
+		value: text,
 		type: "string"
 	};
 }
 
 function parseSelectReportsQuery(sqlQuery) {
-	if (typeof sqlQuery !== "string" || sqlQuery.trim().length === 0) {
+	if (typeof sqlQuery !== "string" || !sqlQuery.trim()) {
 		return {
 			success: false,
 			message: "Provide a non-empty SELECT query."
@@ -161,7 +122,7 @@ function parseSelectReportsQuery(sqlQuery) {
 	}
 
 	const whereClause = match[1] ? match[1].trim() : "";
-	if (whereClause.length === 0) {
+	if (!whereClause) {
 		return {
 			success: true,
 			conditions: [],
@@ -169,52 +130,44 @@ function parseSelectReportsQuery(sqlQuery) {
 		};
 	}
 
-	const whereParseResult = parseWhereClause(whereClause);
-	if (!whereParseResult.success) {
-		return whereParseResult;
+	const parsedWhere = parseWhereClause(whereClause);
+	if (!parsedWhere.success) {
+		return parsedWhere;
 	}
 
 	const allowedColumns = {
-		report_id: { type: "number" },
-		incident_date: { type: "date" },
-		status: { type: "string" },
-		topic: { type: "string" },
-		profile_username: { type: "string" }
+		report_id: "number",
+		incident_date: "date",
+		status: "string",
+		topic: "string",
+		profile_username: "string"
 	};
 
-	const sanitizedConditions = [];
-	const connectors = [];
-
-	for (let i = 0; i < whereParseResult.conditions.length; i++) {
-		const { column, valueToken } = whereParseResult.conditions[i];
-		const columnConfig = allowedColumns[column];
-		if (!columnConfig) {
+	const conditions = [];
+	for (const rawCondition of parsedWhere.conditions) {
+		if (!allowedColumns[rawCondition.column]) {
 			return {
 				success: false,
-				message: `Invalid selection column '${column}'.`
+				message: `Invalid selection column '${rawCondition.column}'.`
 			};
 		}
 
-		const valueResult = sanitizeValue(column, columnConfig.type, valueToken);
+		const valueResult = sanitizeValue(rawCondition.column, allowedColumns[rawCondition.column], rawCondition.valueToken);
 		if (!valueResult.success) {
 			return valueResult;
 		}
 
-		sanitizedConditions.push({
-			column,
+		conditions.push({
+			column: rawCondition.column,
 			value: valueResult.value,
 			type: valueResult.type
 		});
 	}
 
-	for (const connector of whereParseResult.connectors) {
-		connectors.push(connector);
-	}
-
 	return {
 		success: true,
-		conditions: sanitizedConditions,
-		connectors
+		conditions,
+		connectors: parsedWhere.connectors
 	};
 }
 
@@ -227,19 +180,16 @@ async function selectReports(withOracleDB, sqlQuery) {
 	const { conditions, connectors } = parseResult;
 
 	return await withOracleDB(async (connection) => {
-		const binds = {};
-		const whereParts = [];
-
-		conditions.forEach((condition, index) => {
-			const bindKey = `c${index + 1}`;
-			binds[bindKey] = condition.value;
-
-			if (condition.type === "date") {
-				whereParts.push(`${condition.column} = TO_DATE(:${bindKey}, 'YYYY-MM-DD')`);
-				return;
+		const whereParts = conditions.map(condition => {
+			if (condition.type === "number") {
+				return `${condition.column} = ${condition.value}`;
 			}
 
-			whereParts.push(`${condition.column} = :${bindKey}`);
+			if (condition.type === "date") {
+				return `${condition.column} = TO_DATE('${condition.value}', 'YYYY-MM-DD')`;
+			}
+
+			return `${condition.column} = '${String(condition.value).replace(/'/g, "''")}'`;
 		});
 
 		let whereSql = "";
@@ -249,7 +199,6 @@ async function selectReports(withOracleDB, sqlQuery) {
 				stitched.push(connectors[i - 1]);
 				stitched.push(whereParts[i]);
 			}
-
 			whereSql = ` WHERE ${stitched.join(" ")}`;
 		}
 
@@ -262,9 +211,8 @@ async function selectReports(withOracleDB, sqlQuery) {
 				   ORDER BY report_id`;
 
 		try {
-			const result = await connection.execute(sql, binds);
+			const result = await connection.execute(sql);
 			const columns = result.metaData.map(col => col.name);
-
 			return {
 				success: true,
 				message: `Found ${result.rows.length} report tuple(s).`,
