@@ -298,6 +298,15 @@ insert into groups_r2 values ( 10,
 insert into groups_r2 values ( 600,
                                'popular' );
 
+insert into groups_r2 values ( 45,
+                               'medium' );
+
+insert into groups_r2 values ( 120,
+                               'popular' );
+
+insert into groups_r2 values ( 75,
+                               'medium' );
+
 insert into groups_r1 values ( 'group',
                                30,
                                'private',
@@ -333,6 +342,27 @@ insert into groups_r1 values ( 'photographers',
                                'Emily',
                                'Plants' );
 
+insert into groups_r1 values ( 'science_hub',
+                               45,
+                               'public',
+                               date '2021-01-10',
+                               'Victor',
+                               'Science' );
+
+insert into groups_r1 values ( 'film_club',
+                               120,
+                               'private',
+                               date '2018-08-21',
+                               'Liza',
+                               'Film' );
+
+insert into groups_r1 values ( 'sports_daily',
+                               75,
+                               'public',
+                               date '2019-06-15',
+                               'Linda',
+                               'Sports' );
+
 /* ---------- POSTS ---------- */
 insert into posts values ( 1,
                            'yes',
@@ -363,6 +393,18 @@ insert into posts values ( 5,
                            'vacation',
                            'Toronto',
                            'Emily' );
+
+insert into posts values ( 6,
+                           'dance encore',
+                           'throwback',
+                           'Montreal',
+                           'Liza' );
+
+insert into posts values ( 7,
+                           'festival night',
+                           'music',
+                           'Calgary',
+                           'Victor' );
 
 /* ---------- REPORTS (DECOMPOSED) ---------- */
 insert into report_r2 values ( date '2011-11-11',
@@ -492,6 +534,20 @@ insert into videos values ( 5,
                             'Avicii',
                             'Levels' );
 
+insert into videos values ( 6,
+                            30,
+                            2,
+                            8,
+                            'Beyonce',
+                            'Single Ladies' );
+
+insert into videos values ( 7,
+                            24,
+                            3,
+                            9,
+                            'Avicii',
+                            'Levels' );
+
 /* ---------- PHOTOS (DECOMPOSED) ---------- */
 insert into photos_r2 values ( 'jpeg',
                                'small',
@@ -576,6 +632,12 @@ insert into filters values ( 'City Contrast',
                              35,
                              5 );
 
+insert into filters values ( 'Golden Hour',
+                             35,
+                             65,
+                             55,
+                             4 );
+
 /* ---------- GROUP EVENTS ---------- */
 insert into group_events values ( 'group',
                                   'discussion',
@@ -636,5 +698,14 @@ insert into follows values ( 'Linda',
 
 insert into follows values ( 'Pilar',
                              'Liza' );
+
+insert into follows values ( 'Pilar',
+                             'Linda' );
+
+insert into follows values ( 'Liza',
+                             'Victor' );
+
+insert into follows values ( 'Emily',
+                             'Victor' );
 
 commit;
